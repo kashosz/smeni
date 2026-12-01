@@ -411,6 +411,22 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 :root[data-skin=grey] #tips .tipb{background:#3a3a3d;color:#fff}
 #tips p{margin:0 0 12px;font-size:16px;line-height:1.45}
 .tipn{display:flex;align-items:center;gap:8px}.tipn span{flex:1;font-size:13px;color:var(--mute)}.tipn .btn{min-height:40px;font-size:14px}
+
+/* ---- team overlay, year stats ---- */
+.c s.ov{position:absolute;bottom:3px;right:5px;text-decoration:none;font-size:10px;font-weight:800;color:color-mix(in srgb,var(--b,#999) 60%,var(--ink));opacity:.85}
+.c.both::before{content:"";position:absolute;inset:3px;border-radius:12px;background:rgba(48,209,88,.16);border:1.5px solid rgba(48,209,88,.45);z-index:-1}
+#cmpb b{font-size:13px}
+.ystat{grid-column:1/-1;padding:14px;border-radius:22px;margin-bottom:4px}
+.yhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.yhead b{font-size:28px;font-weight:800;letter-spacing:-.03em}.yhead span{font-size:13px;color:var(--mute)}
+.ybars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:120px;margin:12px 0 4px;align-items:end}
+.yb{display:flex;flex-direction:column;align-items:center;height:100%;cursor:pointer}
+.ybt{position:relative;flex:1;width:100%;border-radius:6px;background:var(--fill)}
+.ybw{position:absolute;left:12%;right:12%;bottom:0;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#f59a86,#b7a6f5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.ybw.neg{background:linear-gradient(180deg,#9aa0aa,#6d717a)}
+.ybn{position:absolute;left:0;right:0;height:2px;background:var(--ink);opacity:.55;z-index:1}
+.yb small{font-size:10px;color:var(--mute);margin-top:3px}.yb em{font-style:normal;font-size:9px;font-weight:700;color:var(--coral);min-height:12px}
+.yb.cur small{color:var(--coral);font-weight:800}
+[data-go].li{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.c,#sheet,.ring .pr{transition:none;animation:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7a6f5"/><stop offset=".5" stop-color="#f59a86"/><stop offset="1" stop-color="#8fdcb2"/></linearGradient></defs></svg>
@@ -471,6 +487,10 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <label for="cst">Начален баланс в часове</label>
 <input type="number" id="cst" step="0.5">
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:16px">Покажи подсказките отново</button>
+<p class="sub">Смени в календара на телефона</p>
+<div class="two" style="margin-top:0"><div><label for="icsm">Период</label><select id="icsm"><option value="3">3 месеца</option><option value="6" selected>6 месеца</option><option value="12">12 месеца</option></select></div><div><label for="icsr">Напомняне</label><select id="icsr"><option value="eve">Вечерта преди (21:00)</option><option value="120">2 ч преди</option><option value="60">1 ч преди</option><option value="0">Без</option></select></div></div>
+<button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
+<p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <p class="sub">Резервно копие</p>
 <p class="msg" style="margin-top:-4px">Данните се пазят само на този телефон. Свали си копие от време на време и преди смяна на телефона.</p>
 <div class="two" style="margin-top:0"><button class="btn" id="bfile">Свали файл</button><label class="btn g" style="display:grid;place-items:center;margin:0;color:var(--ink);font-size:16px">Зареди файл<input type="file" id="bload" accept=".json,application/json" hidden></label></div>
@@ -554,7 +574,8 @@ function hol(y){
 }
 const T=c=>S.types.find(t=>t.c===c);
 const pat=()=>String(S.pattern||'').split(/[,\s]+/).map(s=>s.trim()).filter(Boolean);
-function base(k){const p=pat();if(!p.length||!S.start)return null;const i=dnum(k)-dnum(S.start)-(+S.team||0);return p[((i%p.length)+p.length)%p.length]}
+function baseT(k,team){const p=pat();if(!p.length||!S.start)return null;const i=dnum(k)-dnum(S.start)-(+team||0);return p[((i%p.length)+p.length)%p.length]}
+function base(k){return baseT(k,S.team)}
 const eff=k=>(S.days[k]&&S.days[k].t)||base(k);
 function txt(hex){const n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#17191d':'#ffffff'}
 const sty=t=>t?`--b:${t.col};--f:${txt(t.col)}`:'';
@@ -646,9 +667,11 @@ function renderGrid(){
   for(let i=0;i<cells;i++){const dt=new Date(y,m,1-off+i),k=key(dt.getFullYear(),dt.getMonth(),dt.getDate()),H=hol(dt.getFullYear()),o=S.days[k]||{},t=T(eff(k)),we=dt.getDay()===0||dt.getDay()===6;
     const fill=t&&t.k!=='off'&&(S.bubbles||t.k!=='work');
     const inPlan=ui.plan&&ui.plan.a&&k>=ui.plan.a&&k<=(ui.plan.b||ui.plan.a);
+    const cls2=[];
     const cls=['c',inPlan?'pin':'',ui.plan&&(ui.plan.a===k||ui.plan.b===k)?'pr':'',ui.rStart===k?'rs':'',i>=cells-7?'lr':'',dt.getMonth()!==m?'out':'',we?'we':'',k===TODAY?'td':'',fill?'fill':''].filter(Boolean).join(' ');
     const bd=t&&t.k!=='off'?`<em class="bd${+t.nh>0?' r':''}" style="${sty(t)}">${esc(t.c)}</em>`:'';
-    h+=`<button class="${cls}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot?`<i>+${fmt(o.ot)}</i>`:''}${o.note?'<u></u>':''}</button>`}
+    let ov='';if(S.cmp!=null&&S.cmp!==''){const ot=T(baseT(k,S.cmp));const meFree=!t||t.k!=='work',heFree=!ot||ot.k!=='work';ov=`<s class="ov${meFree&&heFree?' both':''}" style="${ot?'--b:'+ot.col:''}">${ot&&ot.k==='work'?esc(ot.c):'·'}</s>`;if(meFree&&heFree)cls2.push('both')}
+    h+=`<button class="${cls}${cls2.length?' '+cls2.join(' '):''}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot?`<i>+${fmt(o.ot)}</i>`:''}${o.note?'<u></u>':''}${ov}</button>`}
   $('#grid').innerHTML=h;
   $('#team').style.setProperty('--i',+S.team||0);
   const g=$('#grid'),dir=ui.dir||0;ui.dir=0;
@@ -662,7 +685,10 @@ function renderNow(){const tk=kadd(TODAY,1),tt=T(eff(TODAY)),tm=T(eff(tk));
   const chip=(lbl,k,t,extra)=>`<button data-go="${k}" style="${t?'--b:'+t.col:''}"><b>${t?esc(t.c):'–'}</b>${lbl} · ${t?esc(t.n).toLowerCase():'—'}${t&&t.from&&t.k==='work'?` <small>${t.from}–${t.to}</small>`:''}${extra||''}</button>`;
   let h=chip('Днес',TODAY,tt)+chip('Утре',tk,tm);
   if(!(tm&&tm.k==='work')){for(let i=2;i<=21;i++){const k=kadd(TODAY,i),t=T(eff(k));if(t&&t.k==='work'){const d=kdate(k);h+=`<button data-go="${k}" style="--b:${t.col}"><b>${esc(t.c)}</b>Следваща · ${WS[d.getDay()]} ${short(k)}${t.from?` <small>${t.from}</small>`:''}</button>`;break}}}
+  const nh=nextHolidays(1,60)[0];if(nh){const t=T(eff(nh.k));h+=`<button data-go="${nh.k}" style="--b:#e5604b"><b>★</b>${esc(nh.n)} ${short(nh.k)}${t?` <small>${esc(t.n).toLowerCase()}</small>`:''}</button>`}
+  h+=`<button id="cmpb" style="--b:#8e8e93"><b>⇄</b>${S.cmp!=null&&S.cmp!==''?'Сравни: см.'+'АБВГ'[S.cmp]:'Сравни с екип'}</button>`;
   $('#nowbar').innerHTML=h}
+function nextHolidays(n,days){const out=[];for(let i=0;i<=days&&out.length<n;i++){const k=kadd(TODAY,i),d=kdate(k),H=hol(d.getFullYear());if(H[k])out.push({k,n:H[k]})}return out}
 function renderYear(){const y=ui.y;$('.cal').classList.add('yr');$('.top').classList.add('yr');$('#year').hidden=false;$('#mtitle').textContent=String(y);$('#ytitle').textContent='';
   let used=0,ws=0,ns=0;let h='';
   for(let m=0;m<12;m++){const off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),H=hol(y);let g='';
@@ -671,10 +697,19 @@ function renderYear(){const y=ui.y;$('.cal').classList.add('yr');$('.top').class
       g+=`<i class="${k===TODAY?'td':f?'f':''}${H[k]?' h':''}" style="${f?'--t:'+t.col:''}">${d}</i>`}
     h+=`<button class="mm${y===now.getFullYear()&&m===now.getMonth()?' cur':''}" data-ym="${m}"><h3>${MN[m]}</h3><div class="mg">${g}</div></button>`}
   const v=S.vac[y]||{a:20,c:0},tot=(+v.a||0)+(+v.c||0);
-  $('#year').innerHTML=`<div class="ysum"><span>Дневни <b>${ws}</b></span><span>Нощни <b>${ns}</b></span><span>Отпуск <b>${used}</b> от ${tot} дни</span></div>`+h;
+  $('#year').innerHTML=yearStats(y)+h;
   const dir=ui.dir||0;ui.dir=0;const Y=$('#year');
   if(dir)anim(Y,[{transform:`translateX(${dir*12}%)`,opacity:0},{transform:'none',opacity:1}],{duration:420});
   else Y.querySelectorAll('.mm').forEach((c,i)=>anim(c,[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:400,delay:i*25}))}
+function yearStats(y){const ms=[];let T0={wh:0,wn:0,norm:0,ot:0,hw:0,nights:0,days:0,vac:0,sick:0};
+  for(let m=0;m<12;m++){const a=sumRange(key(y,m,1),key(y,m,new Date(y,m+1,0).getDate()));ms.push(a);T0.wh+=a.wh;T0.wn+=a.wn;T0.norm+=a.norm;T0.ot+=a.ot;T0.hw+=a.hw;T0.vac+=a.leave;
+    for(const c in a.cnt){const t=T(c);if(!t)continue;if(t.k==='work'){if(+t.nh>0)T0.nights+=a.cnt[c];else T0.days+=a.cnt[c]}if(t.k==='sick')T0.sick+=a.cnt[c]}}
+  const mx=Math.max(1,...ms.map(a=>Math.max(a.wh+a.wn,a.norm))),W=T0.wh+T0.wn,diff=W-T0.norm,f1=v=>fmt(Math.round(v));
+  const bars=ms.map((a,i)=>{const w=a.wh+a.wn,over=w-a.norm;return `<div class="yb${y===now.getFullYear()&&i===now.getMonth()?' cur':''}" data-ym="${i}" role="button"><div class="ybt"><span class="ybn" style="bottom:${a.norm/mx*100}%"></span><span class="ybw${over<0?' neg':''}" style="height:${w/mx*100}%"></span></div><small>${MS[i].slice(0,3)}</small><em>${w?(over>0?'+':'')+f1(over):''}</em></div>`}).join('');
+  const v=S.vac[y]||{a:20,c:0},tot=(+v.a||0)+(+v.c||0);
+  return `<div class="ystat glass"><div class="yhead"><b>${f1(W)} ч</b><span>отработени · норма ${f1(T0.norm)} · <i style="font-style:normal;color:${diff<0?'var(--red)':'var(--coral)'}">${diff>0?'+':''}${f1(diff)} ч</i></span></div>
+   <div class="ybars">${bars}</div>
+   <div class="ysum"><span>Дневни <b>${T0.days}</b></span><span>Нощни <b>${T0.nights}</b></span><span>На празник <b>${T0.hw}</b></span><span>Отпуск <b>${vacUsed(y)}</b>/${tot}</span><span>Болничен <b>${T0.sick}</b> дни</span>${T0.ot?`<span>Извънредни <b>${fmt(T0.ot)}</b> ч</span>`:''}</div></div>`}
 function setYear(on,m){ui.year=on;if(!on&&m!=null)ui.m=m;keepUI();renderAll();
   if(!on){const g=$('#grid');anim(g,[{transform:'scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:SP})}}
 function renderBrush(){
@@ -723,8 +758,35 @@ function renderVac(){
   $('#vac').innerHTML=`<h2>Отпуск ${y}</h2><div class="vac"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-fr)}"/></svg><div><b>${left}</b><span>остават</span></div></div>
   <div class="side"><div class="list" style="margin-top:0"><div class="li"><span class="n">Общо</span><span class="v">${tot}</span></div><div class="li"><span class="n">Използвани</span><span class="v">${used}</span></div></div></div></div>
   <button class="btn" id="planvac" style="width:100%;margin-top:14px;min-height:52px;font-size:17px">Планирай отпуск</button>
-  <div class="two"><div><label for="va">Полагаем за ${y}</label><input type="number" id="va" data-y="${y}" value="${+v.a||0}"></div><div><label for="vc">Прехвърлени от ${y-1}</label><input type="number" id="vc" data-y="${y}" value="${+v.c||0}"></div></div>`;
+  <div class="two"><div><label for="va">Полагаем за ${y}</label><input type="number" id="va" data-y="${y}" value="${+v.a||0}"></div><div><label for="vc">Прехвърлени от ${y-1}</label><input type="number" id="vc" data-y="${y}" value="${+v.c||0}"></div></div>${bestVacHTML()}${holidaysHTML()}`;
 }
+function exportICS(){const months=+$('#icsm').value||6,rem=$('#icsr').value,p=n=>String(n).padStart(2,'0'),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smeni//BG','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Смени'];
+  const st=kadd(TODAY,-1),end=(()=>{const d=new Date();d.setMonth(d.getMonth()+months);return key(d.getFullYear(),d.getMonth(),d.getDate())})(),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const dt=(k,hm)=>k.replace(/-/g,'')+'T'+hm.replace(':','')+'00';let n=0;
+  for(let k=st;k<=end;k=kadd(k,1)){const t=T(eff(k));if(!t||t.k==='off')continue;const uid=`smeni-${k}@kashosz.github.io`;out.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp);
+    if(t.k==='work'&&t.from&&t.to){const k2=t.to<=t.from?kadd(k,1):k;out.push(`DTSTART;TZID=Europe/Sofia:${dt(k,t.from)}`,`DTEND;TZID=Europe/Sofia:${dt(k2,t.to)}`,`SUMMARY:${t.n} смяна`);
+      if(rem!=='0'){out.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${t.n} смяна ${t.from}`);if(rem==='eve'){const [h,m]=t.from.split(':').map(Number);const mins=h*60+m+(24*60-21*60);out.push(`TRIGGER:-PT${mins}M`)}else out.push(`TRIGGER:-PT${rem}M`);out.push('END:VALARM')}}
+    else{out.push(`DTSTART;VALUE=DATE:${k.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${kadd(k,1).replace(/-/g,'')}`,`SUMMARY:${t.n}`,'TRANSP:TRANSPARENT')}
+    out.push('END:VEVENT');n++}
+  out.push('END:VCALENDAR');const blob=new Blob([out.join('\r\n')],{type:'text/calendar'}),f=new File([blob],'smeni.ics',{type:'text/calendar'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Смени'}).catch(()=>dl())}else dl();
+  function dl(){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='smeni.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+  toast(`${n} смени и дни за календара`)}
+/* ---- най-изгоден отпуск: най-много поредни свободни дни срещу най-малко дни отпуск ---- */
+function bestVac(maxDays,horizon){const vt=vacT();if(!vt)return[];const cands=[];const freeBase=x=>{const t=T(eff(x));return !t||t.k!=='work'};
+  for(let i=2;i<=horizon;i++){const k=kadd(TODAY,i);if(!isWD(k))continue;const bt=T(eff(k));if(!bt||bt.k!=='work')continue;
+    for(let n=1;n<=maxDays;n++){const P=leavePlan(k,vt,n);if(P.cnt<n)break;const ks=P.out.map(x=>x[0]),k0=ks[0],k1=ks[ks.length-1];
+      if(ks.some(x=>{const t=T(eff(x));return t&&t.k!=='work'&&t.k!=='off'}))break;
+      const lastT=T(eff(k1));if(!lastT||lastT.k!=='work')continue; /* не хаби отпуск в последния ден, ако тогава и без това почиваш */
+      let a=k0,b=k1;while(freeBase(kadd(a,-1))&&dnum(k0)-dnum(a)<30)a=kadd(a,-1);while(freeBase(kadd(b,1))&&dnum(b)-dnum(k1)<30)b=kadd(b,1);
+      const run=dnum(b)-dnum(a)+1;if(run<n+3)continue;let wk=0;for(let x=a;x<=b;x=kadd(x,1))if(!isWD(x)||hol(kdate(x).getFullYear())[x])wk++;cands.push({n,k0,k1,a,b,run,wk,score:run/n,plan:P.out})}}
+  cands.sort((x,y)=>y.score-x.score||y.wk-x.wk||y.run-x.run||(x.k0<y.k0?-1:1));const res=[];
+  for(const n of [2,3,4,6]){const c=cands.find(c=>c.n===n&&!res.some(r=>!(c.b<r.a||c.a>r.b)));if(c)res.push(c)}
+  return res.sort((x,y)=>x.a<y.a?-1:1)}
+function bestVacHTML(){const r=bestVac(6,150);if(!r.length)return'';
+  return `<div class="card2"><h3>Най-изгоден отпуск</h3><p class="note2" style="margin:-4px 0 8px">Най-много поредни свободни дни срещу най-малко дни отпуск (следващите 5 месеца)</p><div class="list" style="margin-top:0">${r.map((x,i)=>`<div class="li"><span class="n"><b>${x.n} ${x.n===1?'ден':'дни'}</b> отпуск → <b>${x.run}</b> свободни<br><small style="color:var(--mute)">${short(x.a)} – ${short(x.b)} · отпуск ${short(x.k0)}${x.k1!==x.k0?'–'+short(x.k1):''}${x.wk?` · ${x.wk} почивни/празнични`:''}</small></span><button class="btn g" data-best="${i}" style="min-height:36px;padding:0 12px;font-size:13px">Сложи</button></div>`).join('')}</div></div>`}
+function holidaysHTML(){const L=nextHolidays(8,365);if(!L.length)return'';
+  return `<div class="card2"><h3>Предстоящи празници</h3><div class="list" style="margin-top:0">${L.map(x=>{const t=T(eff(x.k)),d=kdate(x.k);return `<div class="li" data-go="${x.k}" role="button"><span class="n">${esc(x.n)}<br><small style="color:var(--mute)">${WS[d.getDay()]}, ${short(x.k)}</small></span><span class="v" style="color:${t&&t.k==='work'?'var(--coral)':'var(--mute)'}">${t?esc(t.n).toLowerCase():'—'}</span></div>`}).join('')}</div></div>`}
 /* ---- планиране на отпуск: първи и последен ден, преглед, потвърждение ---- */
 const vacT=()=>S.types.find(t=>t.k==='vac');
 function startPlan(){const t=vacT();if(!t)return;showPanel(null);hideQuick();ui.plan={a:null,b:null};document.body.classList.add('planning');renderPlan();renderGrid()}
@@ -819,12 +881,15 @@ let lpFired=false,mtbT=null;
 function goToday(){ui.year=false;const d=Math.sign((now.getFullYear()-ui.y)*12+now.getMonth()-ui.m);ui.y=now.getFullYear();ui.m=now.getMonth();ui.dir=d;keepUI();renderAll();const c=$(`[data-k="${TODAY}"] .dn`);anim(c,[{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'none'}],{duration:500,easing:SP,fill:'none'})}
 document.addEventListener('click',e=>{
   if(lpFired){lpFired=false;e.preventDefault();return}
-  const el=e.target.closest('button,a');if(!el)return;
+  const el=e.target.closest('button,a,[data-go],[data-ym]');if(!el)return;
   if(el.closest('#quick')){quickPick(el);return}
   buzz(7);
   if(el.id==='undo'||el.id==='ubtn'){doUndo();return}
   if(el.id==='rbtn'){if(REDO.length)doRedo();else toast('Няма какво да се повтори');return}
   if(el.id==='planvac'){startPlan();return}
+  if(el.dataset.best!=null){const x=bestVac(6,150)[+el.dataset.best];if(!x)return;leaveChange(`Отпуск ${short(x.k0)}${x.k1!==x.k0?' – '+short(x.k1):''} · ${x.n} ${unitW(vacT(),x.n)}`,x.plan);const p=parse(x.k0);ui.y=p.y;ui.m=p.m;showPanel(null);renderAll();return}
+  if(el.id==='cmpb'){const opts=[null,0,1,2,3].filter(v=>v===null||v!==(+S.team||0));const i=opts.indexOf(S.cmp==null||S.cmp===''?null:+S.cmp);const nx=opts[(i+1)%opts.length];S.cmp=nx;save();renderGrid();if(nx!=null)toast(`Сравнение със см.${'АБВГ'[nx]} · зелено = свободни и двамата`);return}
+  if(el.id==='icsdl'){exportICS();return}
   if(el.id==='plancancel'){endPlan();return}
   if(el.id==='planok'){planOk();return}
   if(el.id==='tipsagain'){showPanel(null);setTimeout(()=>startTips(),350);return}
