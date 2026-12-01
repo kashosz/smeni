@@ -528,6 +528,24 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
   #docpage{width:auto!important;zoom:1!important;box-shadow:none!important;margin:0!important}
   #docpage .docpage{padding:0!important;min-height:0!important}
 }
+
+/* ---------- Кодекс на труда, болнични ---------- */
+.ktst{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;line-height:1.3}
+.ktst b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800}
+.ktst.ok b{background:rgba(48,209,88,.22);color:#4cd964}.ktst.bad b{background:rgba(255,159,10,.25);color:#ff9f0a}
+:root[data-skin=light] .ktst.ok b{color:#1f9d47}:root[data-skin=light] .ktst.bad b{color:#c77700}
+.ktli{width:100%;text-align:left;padding:9px 0;min-height:0;align-items:center}
+.ktli .n{font-weight:600;font-size:14.5px;line-height:1.35}.ktli small{display:block;font-weight:400;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.4}
+.ktli small i{font-style:normal;white-space:nowrap;opacity:.85}
+.ktli svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ktp{font-size:14px;line-height:1.45;margin:12px 2px 0}.ktp.warn{color:#ffb340;font-size:13px}
+:root[data-skin=light] .ktp.warn{color:#b86e00}
+.ktm{margin-top:12px}.ktml{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.ktml span{color:var(--mute)}.ktml b{font-variant-numeric:tabular-nums;font-weight:700}.ktml small{font-weight:500;color:var(--mute)}
+.ktm .meter{margin:6px 0 0}.meter em{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(245,154,134,.5) 0 4px,rgba(245,154,134,.18) 4px 8px)}
+.ktm .meter div{position:relative;z-index:1}
+#sktw:not(:empty){margin:6px 2px 0}.kth{display:block;color:#ffb340;font-size:12.5px;line-height:1.4;margin-top:4px}:root[data-skin=light] .kth{color:#b86e00}
+.c .kw{position:absolute;right:6px;bottom:6px;width:7px;height:7px;border-radius:50%;background:#ff9f0a;box-shadow:0 0 0 2.5px rgba(255,159,10,.28);z-index:2;pointer-events:none}
+.ver{text-align:center;font-size:12px;color:var(--mute);margin:16px 0 0}
 .askbox{z-index:120}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.c,#sheet,.ring .pr{transition:none;animation:none}}
 </style></head><body>
@@ -589,6 +607,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <div class="two"><div><label for="pn">Добавка нощен труд / час</label><input type="number" id="pn" step="0.01" inputmode="decimal" data-s="pay.night"></div><div><label for="ps">ТС и ПО (стаж) %</label><input type="number" id="ps" step="0.1" inputmode="decimal" data-s="pay.sen"></div></div>
 <div class="two"><div><label for="po">Извънреден: добавка %</label><input type="number" id="po" step="1" data-s="pay.ot"></div><div><label for="ph">Празник: добавка %</label><input type="number" id="ph" step="1" data-s="pay.hol"></div></div>
 <div class="two"><div><label for="pv">Отпуск: на час</label><input type="number" id="pv" step="0.01" inputmode="decimal" data-s="pay.vac" placeholder="= ставката"></div><div><label for="pe">Други добавки / час</label><input type="number" id="pe" step="0.01" inputmode="decimal" data-s="pay.extra" placeholder="0"></div></div>
+<div class="two"><div><label for="psk">Болничен: среден доход на час</label><input type="number" id="psk" step="0.01" inputmode="decimal" data-s="pay.sickAvg" placeholder="автоматично"></div><div></div></div>
 <p class="msg">Ставката на час = заплата ÷ нормата на месеца. „Отпуск: на час“ е от фиша (сумата за отпуск ÷ часовете).</p>
 <p class="sub">Компенсации</p>
 <label for="cst">Начален баланс в часове</label>
@@ -612,6 +631,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
+<p class="ver">Смени 1.1 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -635,6 +655,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <p id="sdate"></p><div id="shol"></div>
 <div id="stypes"></div>
 <div id="sbase"></div>
+<div id="sktw"></div>
 <div id="slog" class="card2"><div class="slogh"><h3>Дневник на смяната</h3><button class="lnk2" id="logall">Всички записи ›</button></div><div id="loglist"></div>
 <div class="logadd"><input type="time" id="logt" aria-label="Час"><input id="logx" placeholder="Какво се случи…" enterkeyhint="done"><button class="btn" id="logadd" aria-label="Добави">+</button></div></div>
 <div id="smulti" class="card2" hidden><h3 id="smt">Отпуск за няколко смени</h3>
@@ -643,6 +664,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <div class="two" style="margin-top:8px"><button class="btn g" id="mpick">До дата в календара</button><button class="btn" id="mapply">Приложи</button></div></div>
 <details id="smore" class="smore"><summary>Извънредни часове, бележка, изчистване</summary>
 <div class="two"><div><label for="sot">Извънредни часове</label><input type="number" id="sot" step="0.5" inputmode="decimal" placeholder="0"></div><div><label>&nbsp;</label><button class="btn d" id="sclr" style="width:100%">Изчисти деня</button></div></div>
+<p class="msg" id="sotmsg" style="min-height:0;margin:4px 2px 0"></p>
 <label for="snote" style="margin-top:12px">Бележка</label><textarea id="snote" placeholder="По желание"></textarea></details>
 <button class="btn" id="sdone" style="width:100%;margin-top:12px">Готово</button>
 </div>
@@ -792,15 +814,15 @@ function renderGrid(){
   const {y,m}=ui;$('#mtitle').textContent=MN[m];$('#ytitle').textContent=y;
   document.querySelectorAll('#team button').forEach(b=>b.classList.toggle('on',+b.dataset.team===curTeam()));
   const off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),cells=Math.ceil((off+n)/7)*7;
-  let h='';
+  let h='';const KTM=ktMarks(y,m);
   for(let i=0;i<cells;i++){const dt=new Date(y,m,1-off+i),k=key(dt.getFullYear(),dt.getMonth(),dt.getDate()),H=hol(dt.getFullYear()),o=S.days[k]||{},t=T(eff(k)),we=dt.getDay()===0||dt.getDay()===6;
     const fill=t&&t.k!=='off'&&(S.bubbles||t.k!=='work');
     const inPlan=ui.plan&&ui.plan.a&&k>=ui.plan.a&&k<=(ui.plan.b||ui.plan.a);
-    const cls2=[];
+    const cls2=[];if(KTM.has(k)&&dt.getMonth()===m)cls2.push('ktw');
     const cls=['c',inPlan?'pin':'',ui.plan&&(ui.plan.a===k||ui.plan.b===k)?'pr':'',ui.rStart===k?'rs':'',i>=cells-7?'lr':'',dt.getMonth()!==m?'out':'',we?'we':'',k===TODAY?'td':'',fill?'fill':''].filter(Boolean).join(' ');
     const bd=t&&t.k!=='off'?`<em class="bd${+t.nh>0?' r':''}" style="${sty(t)}">${esc(t.c)}</em>`:'';
     let ov='';if(S.cmp!=null&&S.cmp!==''){const ot=T(baseT(k,S.cmp));const meFree=!t||t.k!=='work',heFree=!ot||ot.k!=='work';ov=`<s class="ov${meFree&&heFree?' both':''}" style="${ot?'--b:'+ot.col:''}">${ot&&ot.k==='work'?esc(ot.c):'·'}</s>`;if(meFree&&heFree)cls2.push('both')}
-    h+=`<button class="${cls}${cls2.length?' '+cls2.join(' '):''}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot?`<i>+${fmt(o.ot)}</i>`:''}${o.note||(o.log&&o.log.length)?'<u></u>':''}${ov}</button>`}
+    h+=`<button class="${cls}${cls2.length?' '+cls2.join(' '):''}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot?`<i>+${fmt(o.ot)}</i>`:''}${o.note||(o.log&&o.log.length)?'<u></u>':''}${cls2.includes('ktw')?'<abbr class="kw" title="Забележка по Кодекса на труда"></abbr>':''}${ov}</button>`}
   $('#grid').innerHTML=h;
   $('#team').style.setProperty('--i',curTeam());
   const g=$('#grid'),dir=ui.dir||0;ui.dir=0;
@@ -814,6 +836,7 @@ function renderNow(){const tk=kadd(TODAY,1),tt=T(eff(TODAY)),tm=T(eff(tk));
   const chip=(lbl,k,t,extra)=>`<button data-go="${k}" style="${t?'--b:'+t.col:''}"><b>${t?esc(t.c):'–'}</b>${lbl} · ${t?esc(t.n).toLowerCase():'—'}${t&&t.from&&t.k==='work'?` <small>${t.from}–${t.to}</small>`:''}${extra||''}</button>`;
   let h=chip('Днес',TODAY,tt)+chip('Утре',tk,tm);
   if(!(tm&&tm.k==='work')){for(let i=2;i<=21;i++){const k=kadd(TODAY,i),t=T(eff(k));if(t&&t.k==='work'){const d=kdate(k);h+=`<button data-go="${k}" style="--b:${t.col}"><b>${esc(t.c)}</b>Следваща · ${WS[d.getDay()]} ${short(k)}${t.from?` <small>${t.from}</small>`:''}</button>`;break}}}
+  {const nI=ktIssues(now.getFullYear(),now.getMonth()).length;if(nI)h=`<button class="warn" id="ktchip" style="--b:#ff9f0a"><b>!</b>${plural(nI,'забележка','забележки')} по Кодекса на труда</button>`+h}
   if(bkDue())h=`<button class="warn" id="bkchip" style="--b:#ff9f0a"><b>!</b>Резервно копие${BKI.t?' · '+agoTxt(BKI.t):''}</button>`+h;
   for(const w of warnings())h=`<button class="warn" data-tab3="${w.tab}" style="--b:#ff9f0a"><b>!</b>${esc(w.t)}</button>`+h;
   if(tt&&tt.k==='work'||(T(eff(kadd(TODAY,-1)))||{}).nh>0)h+=`<button id="logtoday" style="--b:#8e8e93"><b>✎</b>Дневник</button>`;
@@ -865,7 +888,7 @@ function renderMonth(){
   <div class="list">${S.types.filter(t=>cnt[t.c]).map(t=>`<div class="li"><i class="dot" style="${sty(t)}"></i><span class="n">${esc(t.n)}</span><span class="v">${cnt[t.c]}</span></div>`).join('')}
   <div class="li"><span class="n">Извънредни</span><span class="v">${ot?'+'+fmt(ot):'0'} ч</span></div><div class="li"><span class="n">Смени на празник</span><span class="v">${hw}</span></div></div>
   <p class="note2">„+“ са нощните часове, превърнати в дневни (×${String(S.nf).replace('.',',')}).${leave?` Отпуск: ${leave} ${leave===1?'делничен ден':'делнични дни'} × ${fmt(+S.norm||0)} ч.`:''}${A.sickH?` Болничен: ${fmt(A.sickH)} ч.`:''}</p>
-  <div class="acts2"><button class="btn g" id="repbtn">${IC.print}Отчет за печат</button><button class="btn g" data-tab2="diary">${IC.book}Дневник</button></div>${sumCard()}${payCard()}`;
+  <div class="acts2"><button class="btn g" id="repbtn">${IC.print}Отчет за печат</button><button class="btn g" data-tab2="diary">${IC.book}Дневник</button></div>${ktCard()}${sumCard()}${payCard()}`;
 }
 function sumCard(){const L=+S.sum.len||1;if(L<2)return'';const st=+S.sum.start||0;let m0=ui.m-((((ui.m-st)%L)+L)%L),y0=ui.y;if(m0<0){m0+=12;y0--}
   let m1=m0+L-1,y1=y0;if(m1>11){m1-=12;y1++}
@@ -879,7 +902,9 @@ function sumCard(){const L=+S.sum.len||1;if(L<2)return'';const st=+S.sum.start||
   <div class="li"><span class="n">По график до края</span><span class="v">${f1(W)} ч</span></div>
   <div class="li"><span class="n">${diff>=0?'Извънредни в края':'Недостиг в края'}</span><span class="v" style="color:${diff<0?'var(--red)':'var(--coral)'}">${diff>0?'+':''}${f1(diff)} ч</span></div></div>
   <p class="note2">Към днес си ${dd>=0?'с '+f1(dd)+' ч над':'с '+f1(-dd)+' ч под'} нормата за изминалите дни.</p></div>`}
-function payCalc(y,m){const P=S.pay,sal=+P.sal||0,rate0=+P.rate||0,a=sumRange(key(y,m,1),key(y,m,new Date(y,m+1,0).getDate()));
+/* заплата с частта от болничния, която плаща работодателят (тя не се облага) */
+function payCalc(y,m){const c=payCore(y,m),s=sickMonth(y,m);c.sickEmp=s.emp;c.sickEH=s.empH;c.sickNoi=s.noi;c.sickNH=s.noiH;c.gross+=s.emp;c.net+=s.emp;return c}
+function payCore(y,m){const P=S.pay,sal=+P.sal||0,rate0=+P.rate||0,a=sumRange(key(y,m,1),key(y,m,new Date(y,m+1,0).getDate()));
   const N=a.norm,leaveH=a.vacH+a.sickH,hr=sal?(N?sal/N:0):rate0;
   const worked=a.wh-a.vacH-a.sickH+a.wn,cap=Math.max(0,N-leaveH),regH=Math.min(worked,cap),overH=Math.max(0,worked-cap);
   const base=regH*hr,sen=base*((+P.sen||0)/100),night=a.nightH*(+P.night||0),over=overH*hr*(1+(+P.ot||0)/100),hol=a.holH*hr*((+P.hol||0)/100),vac=a.vacH*(+P.vac||hr),extra=regH*(+P.extra||0);
@@ -898,18 +923,18 @@ function paidCard(y,m,gross,net,cur,f2){const pk=`${y}-${pad(m+1)}`,pd=(S.paid||
 function payCard(){const P=S.pay,sal=+P.sal||0,rate0=+P.rate||0;
   if(!sal&&!rate0)return `<div class="card2"><h3>Очаквана заплата</h3><p class="note2" style="margin:0">Въведи основната си заплата в <button class="lnk" data-tab2="settings">Настройки</button>, за да видиш сметката.</p></div>`;
   const {y,m}=ui,cur=esc(P.cur||'€'),f2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
-  const {a,hr,regH,overH,base,sen,night,over,hol,vac,extra,gross,net}=payCalc(y,m);
+  const {a,hr,regH,overH,base,sen,night,over,hol,vac,extra,gross,net,sickEmp,sickEH,sickNoi}=payCalc(y,m);
   const row=(n,h,v)=>v?`<div class="li"><span class="n">${n}${h!=null?` <small style="color:var(--mute)">(${fmt(Math.round(h*100)/100)} ч)</small>`:''}</span><span class="v">${f2(v)} ${cur}</span></div>`:'';
   return `<div class="card2"><h3>Очаквана заплата за ${MN[m].toLowerCase()}</h3><div class="pay">${f2(gross)} <small>${cur} бруто</small></div><div style="font-size:14px;color:var(--mute);margin-top:2px">≈ ${f2(net)} ${cur} нето · ${f2(hr)} ${cur}/ч</div>
-  <div class="list">${row('Индивидуална заплата',regH,base)}${row(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,sen)}${row('Нощен труд',a.nightH,night)}${row('Извънреден над нормата',overH,over)}${row(`Работа на празник (${fmt(+S.pay.hol||0)}% отгоре)`,a.holH,hol)}${row('Редовен отпуск',a.vacH,vac)}${row('Други добавки',regH,extra)}</div>
-  <p class="note2">Като във фиша: заплатата се плаща за нормата минус отпуска, всичко отработено над това е извънреден труд. Без болнични (НОИ) и еднократни суми. Нетото е приблизително (13,78% осигуровки, 10% данък).</p></div>`+paidCard(y,m,gross,net,cur,f2)}
+  <div class="list">${row('Индивидуална заплата',regH,base)}${row(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,sen)}${row('Нощен труд',a.nightH,night)}${row('Извънреден над нормата',overH,over)}${row(`Работа на празник (${fmt(+S.pay.hol||0)}% отгоре)`,a.holH,hol)}${row('Редовен отпуск',a.vacH,vac)}${row('Болничен от работодателя (70%)',sickEH,sickEmp)}${row('Други добавки',regH,extra)}</div>${sickNoi?`<p class="ktp" style="margin-top:10px">Отделно от НОИ за болничния: <b>≈ ${f2(sickNoi)} ${cur}</b> (не е в сумата горе).</p>`:''}
+  <p class="note2">Като във фиша: заплатата се плаща за нормата минус отпуска, всичко отработено над това е извънреден труд. Без еднократни суми; болничният от НОИ се превежда отделно. Нетото е приблизително (13,78% осигуровки, 10% данък).</p></div>`+paidCard(y,m,gross,net,cur,f2)}
 function renderVac(){
   const y=ui.y,v=S.vac[y]||{a:20,c:0},used=vacUsed(y),tot=(+v.a||0)+(+v.c||0),left=tot-used;
   const C=2*Math.PI*52,fr=tot?Math.max(0,Math.min(1,left/tot)):0;
   $('#vac').innerHTML=`<h2>Отпуск ${y}</h2><div class="vac"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-fr)}"/></svg><div><b>${left}</b><span>остават</span></div></div>
   <div class="side"><div class="list" style="margin-top:0"><div class="li"><span class="n">Общо</span><span class="v">${tot}</span></div><div class="li"><span class="n">Използвани</span><span class="v">${used}</span></div></div></div></div>
   <button class="btn" id="planvac" style="width:100%;margin-top:14px;min-height:52px;font-size:17px">Планирай отпуск</button>
-  <div class="two"><div><label for="va">Полагаем за ${y}</label><input type="number" id="va" data-y="${y}" value="${+v.a||0}"></div><div><label for="vc">Прехвърлени от ${y-1}</label><input type="number" id="vc" data-y="${y}" value="${+v.c||0}"></div></div>${bestVacHTML()}${holidaysHTML()}`;
+  <div class="two"><div><label for="va">Полагаем за ${y}</label><input type="number" id="va" data-y="${y}" value="${+v.a||0}"></div><div><label for="vc">Прехвърлени от ${y-1}</label><input type="number" id="vc" data-y="${y}" value="${+v.c||0}"></div></div>${bestVacHTML()}${sickHTML(y)}${holidaysHTML()}`;
 }
 async function packData(){const json=JSON.stringify(S);const cs=new CompressionStream('deflate-raw');const buf=await new Response(new Blob([json]).stream().pipeThrough(cs)).arrayBuffer();let b='';new Uint8Array(buf).forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function unpackData(t){t=t.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new DecompressionStream('deflate-raw');return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(ds)).text())}
@@ -1019,6 +1044,116 @@ function renderSettings(){
   $('#banner').innerHTML=S.setup?'':'<div class="glass banner">Показана е примерна ротация. <a href="#settings" id="gos">Настрой своята</a></div>';
 }
 function renderAll(){renderGrid();renderBrush();renderMonth();renderVac();renderComp();renderSettings();if(ui.panel==='diary')renderDiaryRes();if(docS)renderDoc()}
+
+/* =====================================================================
+   Проверки по Кодекса на труда (ориентир, не правно становище)
+   чл. 146 — граници на извънредния труд; чл. 142 — сумирано изчисляване;
+   чл. 152 — междудневна почивка; чл. 153 — седмична почивка
+   ===================================================================== */
+const KT={otYear:150,otMonD:30,otMonN:20,otWkD:6,otWkN:4,ot2D:3,ot2N:2,restDay:12,restWk:48,restWkSum:36,weekMax:56};
+/* сумирано изчисляване има, ако е зададен период или има смени над 8 часа */
+const isSummed=()=>(+S.sum.len||1)>1||S.types.some(t=>t.k==='work'&&+t.h>8);
+const hm=x=>{const a=String(x||'').split(':');return (+a[0]||0)*60+(+a[1]||0)};
+/* смените като отрязъци от време (в минути), с извънредните след края */
+function shiftSpans(k0,k1){const out=[];
+  for(let k=k0;k<=k1;k=kadd(k,1)){const t=T(eff(k));if(!t||t.k!=='work')continue;const o=S.days[k]||{};
+    let dur=(+t.h||0)*60;if(t.from&&t.to){dur=hm(t.to)-hm(t.from);if(dur<=0)dur+=1440}
+    const a=dnum(k)*1440+hm(t.from||'08:00'),ot=+o.ot||0;out.push({k,a,b:a+dur+ot*60,h:(+t.h||0)+ot,ot,night:+t.nh>0})}
+  return out}
+const hTxt=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return m?`${h} ч ${m} мин`:`${h} ч`};
+const monOf=k=>k.slice(0,7);
+let ktMemo={ts:-1,m:{}};
+/* забележки за месец: [{k, k2?, art, t, tip}] */
+function ktIssues(y,m){if(ktMemo.ts!==S.ts)ktMemo={ts:S.ts,m:{}};const id=`${y}-${m}`;if(ktMemo.m[id])return ktMemo.m[id];
+  const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key(y,m,n),ym=monOf(k0),out=[],sum=isSummed();
+  const SP0=shiftSpans(kadd(k0,-10),kadd(k1,10)),inM=k=>monOf(k)===ym;
+  /* чл. 152: поне 12 ч между две смени */
+  for(let i=1;i<SP0.length;i++){const p=SP0[i-1],c=SP0[i],gap=c.a-p.b;if(gap<KT.restDay*60&&(inM(c.k)||inM(p.k)))
+    out.push({k:c.k,k2:p.k,art:'чл. 152',t:gap<=0?`Няма почивка между смените на ${short(p.k)} и ${short(c.k)}`:`Само ${hTxt(gap)} почивка между смените на ${short(p.k)} и ${short(c.k)}`,tip:`Между две смени се полагат поне ${KT.restDay} часа непрекъсната почивка.`})}
+  /* чл. 153: непрекъсната седмична почивка — 48 ч, при сумирано изчисляване 36 ч */
+  {const R=(sum?KT.restWkSum:KT.restWk)*60;let run=[];
+   const flush=()=>{if(run.length>1){const f=run[0],l=run[run.length-1];if(l.b-f.a>7*1440-R&&(run.some(s=>inM(s.k))))
+       out.push({k:l.k,k2:f.k,art:'чл. 153',t:`Няма ${R/60} ч непрекъсната почивка от ${short(f.k)} до ${short(l.k)}`,tip:`Всяка седмица се полага поне ${R/60} часа непрекъсната почивка${sum?' (при сумирано изчисляване)':''}.`})}run=[]};
+   SP0.forEach((s,i)=>{if(i&&s.a-SP0[i-1].b>=R)flush();run.push(s)});flush()}
+  /* седмици (пн–нд), които засягат месеца */
+  {let w0=k0;while(kdate(w0).getDay()!==1)w0=kadd(w0,-1);
+   for(;w0<=k1;w0=kadd(w0,7)){const w1=kadd(w0,6),W=SP0.filter(s=>s.k>=w0&&s.k<=w1),hrs=W.reduce((a,s)=>a+s.h,0),lbl=`${short(w0)} – ${short(w1)}`,last=W.length?W[W.length-1].k:w0;
+     if(sum&&hrs>KT.weekMax)out.push({k:last,art:'чл. 142',t:`${fmt(hrs)} ч за седмицата ${lbl}`,tip:`При сумирано изчисляване работната седмица е най-много ${KT.weekMax} часа.`});
+     const od=W.filter(s=>!s.night).reduce((a,s)=>a+s.ot,0),on=W.filter(s=>s.night).reduce((a,s)=>a+s.ot,0);
+     if(on>KT.otWkN)out.push({k:last,art:'чл. 146',t:`${fmt(on)} ч нощен извънреден труд за седмицата ${lbl}`,tip:`Границата е ${KT.otWkN} часа нощен извънреден труд на седмица.`});
+     else if(od+on>KT.otWkD)out.push({k:last,art:'чл. 146',t:`${fmt(od+on)} ч извънреден труд за седмицата ${lbl}`,tip:`Границата е ${KT.otWkD} часа дневен (${KT.otWkN} нощен) извънреден труд на седмица.`})}}
+  /* чл. 146: два последователни работни дни */
+  for(let i=1;i<SP0.length;i++){const p=SP0[i-1],c=SP0[i];if(!inM(c.k)||!c.ot&&!p.ot)continue;const s=p.ot+c.ot,lim=(p.night&&p.ot)||(c.night&&c.ot)?KT.ot2N:KT.ot2D;
+    if(s>lim&&c.ot)out.push({k:c.k,k2:p.k,art:'чл. 146',t:`${fmt(s)} ч извънредни в два поредни работни дни (${short(p.k)} и ${short(c.k)})`,tip:`Границата е ${KT.ot2D} часа дневен или ${KT.ot2N} часа нощен извънреден труд в два последователни работни дни.`})}
+  /* чл. 146: месец */
+  {const M=SP0.filter(s=>inM(s.k)),od=M.filter(s=>!s.night).reduce((a,s)=>a+s.ot,0),on=M.filter(s=>s.night).reduce((a,s)=>a+s.ot,0),lastOt=[...M].reverse().find(s=>s.ot);
+   if(on>KT.otMonN)out.push({k:lastOt.k,art:'чл. 146',t:`${fmt(on)} ч нощен извънреден труд за ${MN[m].toLowerCase()}`,tip:`Границата е ${KT.otMonN} часа нощен извънреден труд на месец.`});
+   else if(od+on>KT.otMonD)out.push({k:lastOt.k,art:'чл. 146',t:`${fmt(od+on)} ч извънреден труд за ${MN[m].toLowerCase()}`,tip:`Границата е ${KT.otMonD} часа дневен (${KT.otMonN} нощен) извънреден труд на месец.`})}
+  out.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);return ktMemo.m[id]=out}
+const ktMarks=(y,m)=>{const s=new Set();ktIssues(y,m).forEach(i=>{s.add(i.k);if(i.k2)s.add(i.k2)});return s};
+/* отчетни периоди, които започват през годината: [{k0,k1,lbl,ex (над нормата), end, cur}] */
+function ktPeriods(y){const L=+S.sum.len||1,st=+S.sum.start||0,out=[];
+  for(let m=((st%L)+L)%L;m<12;m+=L){let m1=m+L-1,y1=y;if(m1>11){m1-=12;y1++}const k0=key(y,m,1),k1=key(y1,m1,new Date(y1,m1+1,0).getDate()),a=sumRange(k0,k1);
+    out.push({k0,k1,m0:m,m1,y1,lbl:L>1?`${MS[m]} – ${MS[m1]}${y1!==y?' '+y1:''}`:MN[m].toLowerCase(),ex:a.wh+a.wn-a.norm,end:k1<TODAY,cur:k0<=TODAY&&TODAY<=k1})}
+  return out}
+/* над нормата за годината: досега (приключили периоди) и по график до края */
+function ktYear(y){const P=ktPeriods(y);let done=0,all=0;P.forEach(p=>{const e=Math.max(0,p.ex);all+=e;if(p.end)done+=e});return {done,all,P}}
+function ktCard(){const {y,m}=ui,I=ktIssues(y,m),Y=ktYear(y),f1=v=>fmt(Math.round(v*10)/10),L=+S.sum.len||1;
+  const per=Y.P.find(p=>key(y,m,1)>=p.k0&&key(y,m,1)<=p.k1)||ktPeriods(y-1).find(p=>key(y,m,1)>=p.k0&&key(y,m,1)<=p.k1);
+  const A=sumRange(key(y,m,1),key(y,m,new Date(y,m+1,0).getDate())),P=S.pay,hasPay=!!(+P.sal||+P.rate);
+  let h=`<div class="card2 kt" id="ktcard"><h3>По Кодекса на труда</h3>`;
+  h+=I.length?`<div class="ktst bad"><b>!</b>${plural(I.length,'забележка','забележки')} за ${MN[m].toLowerCase()}</div><div class="list" style="margin-top:8px">${I.map(i=>`<button class="li ktli" data-dopen="${i.k}"><span class="n">${esc(i.t)}<small>${esc(i.tip)} <i>${i.art} КТ</i></small></span>${IC.go}</button>`).join('')}</div>`
+    :`<div class="ktst ok"><b>✓</b>Почивките и извънредните за ${MN[m].toLowerCase()} са в рамките</div>`;
+  /* отчетен период: над нормата = извънреден труд */
+  if(per){const ex=per.ex,cur=esc(P.cur||'€');let line;
+    if(ex>0.05){const pc=hasPay?payCalc(y,m):null,eur=pc&&L===1&&pc.over?` ≈ ${f2d(pc.over)} ${cur}`:'';
+      line=per.end?`<b>+${f1(ex)} ч над нормата</b> за ${per.lbl}. Това е извънреден труд и трябва да е платен с увеличение поне ${fmt(+P.ot||50)}%${eur} — свери с фиша.`
+        :`По график ${per.lbl} завършва с <b>+${f1(ex)} ч над нормата</b>. Ако останат, се плащат като извънреден труд (поне +${fmt(+P.ot||50)}%)${eur}.`}
+    else if(ex<-0.05)line=`${per.end?'Периодът':'По график периодът'} ${per.lbl} ${per.end?'завърши':'завършва'} с <b>${f1(ex)} ч под нормата</b> — няма извънреден труд.`;
+    else line=`${per.lbl}: точно по норма.`;
+    h+=`<p class="ktp">${line}</p>`}
+  /* годишен таван 150 ч */
+  {const pct=v=>Math.min(100,v/KT.otYear*100),over=Y.all>KT.otYear,isNow=y===now.getFullYear();
+   h+=`<div class="ktm"><div class="ktml"><span>Над нормата за ${y}</span><b style="${over?'color:#ff9f0a':''}">${f1(isNow?Y.done:Y.all)}${isNow&&Y.all-Y.done>0.05?` <small>→ ${f1(Y.all)}</small>`:''} / ${KT.otYear} ч</b></div>
+     <div class="meter"><div style="width:${pct(isNow?Y.done:Y.all)}%"></div>${isNow?`<em style="width:${pct(Y.all)}%"></em>`:''}</div></div>`;
+   if(over)h+=`<p class="ktp warn">По сегашния график годината завършва с около ${f1(Y.all)} ч над нормата — повече от тавана от ${KT.otYear} ч извънреден труд годишно (чл. 146). Обикновено се изравнява с отпуск, компенсации или допълнителни почивни дни.</p>`;
+   if(A.ot)h+=`<div class="ktm"><div class="ktml"><span>Въведени извънредни за ${MN[m].toLowerCase()}</span><b>${f1(A.ot)} / ${KT.otMonD} ч</b></div><div class="meter"><div style="width:${Math.min(100,A.ot/KT.otMonD*100)}%"></div></div></div>`}
+  return h+`<p class="note2">Проверява: поне ${KT.restDay} ч между смените, ${isSummed()?KT.restWkSum:KT.restWk} ч седмична почивка${isSummed()?`, до ${KT.weekMax} ч на седмица`:''} и границите за извънреден труд. Ориентир за лична сверка, не правно становище.</p></div>`}
+/* подсказка под полето за извънредни в прозореца на деня */
+function sotHint(){const el=$('#sotmsg'),top=$('#sktw');if(!el||!top)return;if(!cur){el.textContent='';top.innerHTML='';return}const p=parse(cur),I=ktIssues(p.y,p.m).filter(i=>i.k===cur||i.k2===cur);
+  const h=I.map(i=>`<span class="kth">⚠ ${esc(i.t)}. ${esc(i.tip)} (${i.art} КТ)</span>`).join('');top.innerHTML=h;el.innerHTML=I.some(i=>i.art==='чл. 146')?h:''}
+
+/* =====================================================================
+   Болнични: периоди, дни и ориентировъчно обезщетение
+   Първите 2 работни дни — работодателят, 70%; от третия — НОИ, 80% от средния
+   осигурителен доход за 18 месеца, но не повече от средното нето.
+   ===================================================================== */
+const NETF=(1-.1378)*.9;
+let sickMemo={ts:-1,b:null};
+const ymAdd=(y,m,d)=>{const t=y*12+m+d;return [Math.floor(t/12),((t%12)+12)%12]};
+/* среден осигурителен доход на час за 18-те месеца преди месеца на болничния */
+function sickAvg(k0){const P=S.pay;if(+P.sickAvg)return +P.sickAvg;const p=parse(k0);let g=0,h=0;
+  for(let i=1;i<=18;i++){const [y,m]=ymAdd(p.y,p.m,-i),c=payCore(y,m),pd=(S.paid||{})[`${y}-${pad(m+1)}`]||{};if(!c.a.norm)continue;g+=+pd.gross||c.gross;h+=c.a.norm}
+  return h?g/h:0}
+/* брутно на час за месеца, в който е болничният */
+function monthHr(y,m){const c=payCore(y,m),hrs=c.regH+c.overH;return hrs>0?(c.gross-c.vac)/hrs:c.hr*(1+(+S.pay.sen||0)/100)}
+function sickBlocks(){if(sickMemo.ts===S.ts&&sickMemo.b)return sickMemo.b;
+  const ks=Object.keys(S.days).filter(k=>(T(S.days[k].t)||{}).k==='sick').sort(),raw=[];let b=null;
+  for(const k of ks){if(b&&kadd(b.k1,1)===k){b.k1=k;b.days.push(k)}else{b={k0:k,k1:k,days:[k]};raw.push(b)}}
+  const has=!!(+S.pay.sal||+S.pay.rate);
+  raw.forEach(b=>{b.H=0;b.emp=0;b.noi=0;b.empH=0;b.noiH=0;b.wd=0;b.byM={};const avg=has?sickAvg(b.k0):0;b.avg=avg;
+    b.days.forEach(k=>{const h=dayCalc(k).sickH;if(!h)return;b.wd++;b.H+=h;const p=parse(k),id=`${p.y}-${p.m}`,M=b.byM[id]||(b.byM[id]={emp:0,empH:0,noi:0,noiH:0});
+      if(b.wd<=2){const v=has?h*.7*monthHr(p.y,p.m):0;b.emp+=v;b.empH+=h;M.emp+=v;M.empH+=h}
+      else{const v=h*Math.min(.8,NETF)*avg;b.noi+=v;b.noiH+=h;M.noi+=v;M.noiH+=h}})});
+  sickMemo={ts:S.ts,b:raw};return raw}
+function sickMonth(y,m){const id=`${y}-${m}`,r={emp:0,empH:0,noi:0,noiH:0};sickBlocks().forEach(b=>{const M=b.byM[id];if(M)for(const f in r)r[f]+=M[f]});return r}
+function sickHTML(y){const B=sickBlocks().filter(b=>b.k0.startsWith(y+'-')||b.k1.startsWith(y+'-')),P=S.pay,has=!!(+P.sal||+P.rate),cur=esc(P.cur||'€');
+  let h=`<div class="card2" id="sickcard"><h3>Болнични ${y}</h3>`;
+  if(!B.length)return h+`<p class="note2" style="margin:0">Няма болнични за годината. Отбележи дните с „Б“ в календара и тук ще видиш колко дни са и приблизително колко ще получиш — от работодателя и от НОИ.</p></div>`;
+  const D=B.reduce((s,b)=>s+b.days.filter(k=>k.startsWith(y+'-')).length,0),H=B.reduce((s,b)=>s+b.H,0),E=B.reduce((s,b)=>s+b.emp,0),N=B.reduce((s,b)=>s+b.noi,0);
+  h+=`<div class="tiles" style="grid-template-columns:repeat(${has?3:2},minmax(0,1fr))"><div class="tile"><span>Болнични</span><b>${B.length}</b></div><div class="tile"><span>Дни</span><b>${D}</b></div>${has?`<div class="tile"><span>Очаквано</span><b>${fmt(Math.round(E+N))}<small> ${cur}</small></b></div>`:''}</div>
+   <div class="list">${B.map(b=>`<button class="li ktli" data-go="${b.k0}"><span class="n">${short(b.k0)}${b.k1!==b.k0?' – '+short(b.k1):''} · ${plural(b.days.length,'ден','дни')}<small>${b.H?`${fmt(b.H)} ч по график`:'без смени по график'}${has&&b.H?` · работодател ≈ ${f2d(b.emp)} ${cur}${b.noiH?` · НОИ ≈ ${f2d(b.noi)} ${cur}`:''}`:''}</small></span>${IC.go}</button>`).join('')}</div>`;
+  return h+`<p class="note2">${has?'Сметката е ориентировъчна: ':'Въведи заплатата си в Настройки за ориентировъчна сметка. '}първите 2 работни дни плаща работодателят (70% от брутното за месеца), от третия — НОИ (80% от средния осигурителен доход за последните 18 месеца, но не повече от средното нето). Парите от НОИ идват отделно от заплатата. При трудова злополука процентът е 90%.</p></div>`}
 
 /* =====================================================================
    Общи помощници: диалог с избор, сваляне и споделяне на файл
@@ -1235,8 +1370,8 @@ const DOCCSS=`.docpage{background:#fff;color:#14161a;font:12.5px/1.38 -apple-sys
 .docpage .dcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .docpage .kv2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
 .docpage table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.docpage th{font-size:9.5px;text-transform:uppercase;letter-spacing:.02em;color:#6a6f78;text-align:left;padding:3px 4px 4px;border-bottom:1.5px solid #14161a;font-weight:700;white-space:nowrap}
-.docpage td{padding:3px 4px;border-bottom:1px solid #e4e6ea;white-space:nowrap;height:22.5px}
+.docpage th{font-size:9.5px;text-transform:uppercase;letter-spacing:0;color:#6a6f78;text-align:left;padding:3px 3px 4px;border-bottom:1.5px solid #14161a;font-weight:700;white-space:nowrap}
+.docpage td{padding:3px 3px;font-size:12px;border-bottom:1px solid #e4e6ea;white-space:nowrap;height:22.5px}
 .docpage td:last-child,.docpage th:last-child{padding-right:2px}.docpage td:first-child,.docpage th:first-child{padding-left:2px}
 .docpage td.r,.docpage th.r{text-align:right}
 .docpage td.d{font-weight:700;width:1%}.docpage td.w{color:#6a6f78;width:1%;padding-left:0}
@@ -1282,7 +1417,8 @@ function repHTML(y,m,o){const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key
   let extra='',payB='';
   if(o.pay&&(+S.pay.sal||+S.pay.rate)){const P=S.pay,cur=esc(P.cur||'€'),c=payCalc(y,m),pr=(a,h,v)=>v?kv(`${a}${h!=null?` <span class="mu">(${fmt(Math.round(h*100)/100)} ч)</span>`:''}`,`${f2d(v)} ${cur}`):'';
     const pd=(S.paid||{})[`${y}-${pad(m+1)}`]||{};
-    payB=`<div class="dg"><h2>Очаквано възнаграждение (ориентировъчно)</h2>${pr('Индивидуална заплата',c.regH,c.base)}${pr(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,c.sen)}${pr('Нощен труд',c.a.nightH,c.night)}${pr('Извънреден труд над нормата',c.overH,c.over)}${pr(`Работа на празник (${fmt(+P.hol||0)}% отгоре)`,c.a.holH,c.hol)}${pr('Редовен отпуск',c.a.vacH,c.vac)}${pr('Други добавки',c.regH,c.extra)}${kv('Бруто',`${f2d(c.gross)} ${cur}`,'t')}${kv('Нето (приблизително)',`≈ ${f2d(c.net)} ${cur}`)}${pd.gross?kv('Бруто по фиш',`${f2d(pd.gross)} ${cur}`):''}${pd.net?kv('Получено нето по фиш',`${f2d(pd.net)} ${cur}`):''}</div>`}
+    payB=`<div class="dg"><h2>Очаквано възнаграждение (ориентировъчно)</h2>${pr('Индивидуална заплата',c.regH,c.base)}${pr(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,c.sen)}${pr('Нощен труд',c.a.nightH,c.night)}${pr('Извънреден труд над нормата',c.overH,c.over)}${pr(`Работа на празник (${fmt(+P.hol||0)}% отгоре)`,c.a.holH,c.hol)}${pr('Редовен отпуск',c.a.vacH,c.vac)}${pr('Болничен от работодателя (70%)',c.sickEH,c.sickEmp)}${pr('Други добавки',c.regH,c.extra)}${kv('Бруто',`${f2d(c.gross)} ${cur}`,'t')}${kv('Нето (приблизително)',`≈ ${f2d(c.net)} ${cur}`)}${pd.gross?kv('Бруто по фиш',`${f2d(pd.gross)} ${cur}`):''}${pd.net?kv('Получено нето по фиш',`${f2d(pd.net)} ${cur}`):''}</div>`}
+  {const I=ktIssues(y,m);if(I.length)extra+=`<div class="dg"><h2>Забележки по Кодекса на труда</h2><ul>${I.map(i=>`<li><b>${pad(parse(i.k).d)}.${pad(m+1)}</b> — ${esc(i.t)}. <span class="mu">${esc(i.tip)} (${i.art} КТ)</span></li>`).join('')}</ul></div>`}
   if(o.log){const D=diaryDays('','').filter(x=>x.k>=k0&&x.k<=k1);extra+=`<h2>Дневник на смените</h2>`+(D.length?D.map(logGroup).join(''):'<div class="none">Няма записи за този месец.</div>')}
   return `<div class="docpage">${docHead('Работен график и часове',`${MN[m].toLowerCase()} ${y}`)}<span>Ротация <b>${esc(rotFor(k1).pattern)}</b></span><span>Норма <b>${fmt(+S.norm||0)} ч × делничните дни</b></span></div>
   <div class="dk"><div><span>Норма</span><b>${f1d(A.norm)}</b><small>ч</small></div><div><span>По график</span><b>${f1d(A.sh)}</b><small>${A.sn?'+'+fmt(Math.round(A.sn)):''} ч</small></div><div><span>Отработени</span><b>${f1d(A.wh)}</b><small>${A.wn?'+'+fmt(Math.ceil(A.wn*10-1e-9)/10):''} ч</small></div><div class="hl"><span>${diff<0?'Под нормата':'Над нормата'}</span><b>${diff>0?'+':''}${f1d(diff)}</b><small>ч</small></div></div>
@@ -1327,7 +1463,7 @@ async function boot(){let went=false;
 
 /* ---------- day sheet ---------- */
 let cur=null;
-function sheetTypes(){const b=base(cur),o=S.days[cur]||{};
+function sheetTypes(){sotHint();const b=base(cur),o=S.days[cur]||{};
   $('#stypes').innerHTML=S.types.map(t=>`<button class="tb${eff(cur)===t.c?' on':''}" data-c="${esc(t.c)}" style="${sty(t)}"><b>${esc(t.c)}</b>${esc(t.n)}</button>`).join('');
   $('#sbase').innerHTML=b?`По график: ${esc((T(b)||{}).n||b)}${o.t?' · <button class="lnk" id="srev">върни по график</button>':''}`:'';
   const t=T(eff(cur)),show=t&&['vac','sick','comp'].includes(t.k);$('#smulti').hidden=!show;if(show){$('#smt').textContent=`${t.n} за няколко ${t.k==='vac'?'работни дни':t.k==='sick'?'дни':'смени'}`;$('#mlbl').textContent=t.k==='vac'?'работни дни (пн–пт)':t.k==='sick'?'календарни дни':'смени от тази дата';multiPrev()}}
@@ -1343,7 +1479,7 @@ function multiPrev(){const t=T(eff(cur));if(!t)return;const n=Math.max(1,Math.mi
 function openDay(k){cur=k;ui.open=true;setTimeout(()=>renderLog(),0);const p=parse(k),H=hol(p.y),o=S.days[k]||{};
   $('#sdate').textContent=`${p.d} ${MN[p.m].toLowerCase()}, ${WD[new Date(p.y,p.m,p.d).getDay()]}`;
   $('#shol').textContent=H[k]||'';
-  $('#mn').value=1;sheetTypes();$('#sot').value=o.ot||'';$('#snote').value=o.note||'';$('#smore').open=!!(o.ot||o.note);
+  $('#mn').value=1;sheetTypes();$('#sot').value=o.ot||'';$('#snote').value=o.note||'';$('#smore').open=!!(o.ot||o.note);sotHint();
   $('#sheet').hidden=false;$('#scrim').hidden=false;
   anim($('#sheet'),[{transform:'translateY(100%)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.32,1.18,.6,1)'});
   anim($('#scrim'),[{opacity:0},{opacity:1}],{duration:300});
@@ -1368,6 +1504,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.ldel!=null){const k=cur,i=+el.dataset.ldel;change(`Дневник ${short(k)}: изтрит запис`,()=>{const o=day(k);o.log.splice(i,1);tidy(k)});renderLog();renderGrid();return}
   if(el.id==='logtoday'){openTodayLog();return}
   if(el.id==='bkchip'){bkAsk();return}
+  if(el.id==='ktchip'){ui.year=false;ui.y=now.getFullYear();ui.m=now.getMonth();keepUI();renderAll();showPanel('month');setTimeout(()=>{const c=$('#ktcard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},500);return}
   if(el.id==='bshare'){bkShare();return}
   if(el.id==='lkon'||el.id==='lkchg'||el.id==='lkoff'){lockAction(el.id,el);return}
   if(el.id==='repbtn'){openDoc('rep');return}
@@ -1461,7 +1598,7 @@ if(!document.fullscreenEnabled)$('#fs').hidden=true;
  addEventListener('pointerup',go,{capture:true});}
 $('#mn').addEventListener('input',multiPrev);
 $('#logx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addLog()}});
-$('#sot').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));const o=day(cur);if(v)o.ot=v;else delete o.ot;tidy(cur);save()});
+$('#sot').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));const o=day(cur);if(v)o.ot=v;else delete o.ot;tidy(cur);save();sotHint()});
 $('#snote').addEventListener('input',e=>{const o=day(cur),v=e.target.value.trim();if(v)o.note=v;else delete o.note;tidy(cur);save()});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='va'||t.id==='vc'){const y=t.dataset.y,v=S.vac[y]||(S.vac[y]={a:20,c:0});v[t.id==='va'?'a':'c']=parseFloat(t.value)||0;save();renderVac();return}
