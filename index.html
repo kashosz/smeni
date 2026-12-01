@@ -383,6 +383,13 @@ body.planning #toast,body.brushing #toast{bottom:calc(96px + var(--pb,0px) + env
 #sheet,#panel{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 -10px 40px rgba(0,0,0,.3)!important}
 .grab{box-shadow:inset 0 1px 2px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.2)}
 
+/* undo / redo pair */
+.urg{display:flex;gap:0;border-radius:999px;flex:none}
+.urg .rb{width:40px!important;height:40px!important}
+.urg #ubtn{border-radius:999px 0 0 999px;border-right:1px solid rgba(0,0,0,.12)}
+.urg #rbtn{border-radius:0 999px 999px 0}
+#rbtn{transition:opacity .25s}#rbtn.off{opacity:.35}
+@media(max-width:380px){.urg .rb{width:34px!important;height:36px!important}}
 /* ---- usability: declutter, plan bar, tips, quick picker grid ---- */
 #st{display:none!important}
 .nowbar{margin-top:10px;margin-bottom:10px}
@@ -411,7 +418,7 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <div class="top"><div class="mt"><button class="mtb" id="mtb" aria-label="Годишен изглед"><h2 id="mtitle"></h2><span id="ytitle"></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><span id="st">Свързване…</span></div>
 <button class="rb" id="prev" aria-label="Предишен месец"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button class="rb" id="next" aria-label="Следващ месец"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-<button class="rb" id="ubtn" aria-label="Отмени последната промяна"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+<div class="urg"><button class="rb" id="ubtn" aria-label="Отмени последната промяна"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="rb" id="rbtn" aria-label="Повтори"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button></div>
 <button class="rb" id="fs" aria-label="Цял екран"><svg viewBox="0 0 24 24"><path id="fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div class="nowbar" id="nowbar"></div>
 <div id="banner"></div>
@@ -605,10 +612,10 @@ function record(){const cur=body();if(lastBody!=null&&cur!==lastBody){const now=
     if(!(auto&&HIST.length&&HIST[HIST.length-1].auto&&now-lastPushT<2000)){HIST.push({l:pendLabel||'Промяна в настройките',s:lastBody,auto});if(HIST.length>40)HIST.shift()}
     REDO=[];lastPushT=now;persistH()}
   pendLabel=null;lastBody=cur;updUndo()}
-function updUndo(){const b=$('#ubtn');if(!b)return;b.classList.toggle('off',!HIST.length);b.innerHTML=b.innerHTML.replace(/<i>.*<\/i>/,'')+(HIST.length?`<i>${HIST.length}</i>`:'')}
+function updUndo(){const b=$('#ubtn');if(!b)return;b.classList.toggle('off',!HIST.length);$('#rbtn').classList.toggle('off',!REDO.length);b.innerHTML=b.innerHTML.replace(/<i>.*<\/i>/,'')+(HIST.length?`<i>${HIST.length}</i>`:'')}
 function restore(str){S=JSON.parse(str);migrate();applySkin();S.ts=Date.now();lastBody=body();local();persistH();renderAll();if(cur){sheetTypes();const o=S.days[cur]||{};$('#sot').value=o.ot||'';$('#snote').value=o.note||''}updUndo()}
 function doUndo(){if(!HIST.length){toast('Няма промени за отмяна');return}const e=HIST.pop();REDO.push({l:e.l,s:body()});restore(e.s);toast('Отменено: '+e.l,'redo');buzz(15)}
-function doRedo(){if(!REDO.length)return;const e=REDO.pop();HIST.push({l:e.l,s:body()});restore(e.s);toast('Върнато: '+e.l,'undo')}
+function doRedo(){if(!REDO.length)return;buzz(15);const e=REDO.pop();HIST.push({l:e.l,s:body()});restore(e.s);toast('Върнато: '+e.l,'undo')}
 function change(msg,fn){pendLabel=msg||'Промяна';fn();save();if(msg)toast(msg,'undo')}
 function relabel(msg){if(HIST.length)HIST[HIST.length-1].l=msg;persistH();toast(msg,'undo')}
 function toast(msg,kind){const el=$('#toast');undoSnap=kind||null;el.innerHTML=`<span>${esc(msg)}</span>${kind==='undo'?'<button id="undo">Отмени</button>':kind==='redo'?'<button id="redo">Повтори</button>':''}`;
@@ -730,11 +737,21 @@ function renderPlan(){const P=$('#plan'),p=ui.plan,t=vacT();const was=P.hidden;P
     h=`<h3>${short(p.a)}${p.b?' – '+short(p.b):''} · ${days} ${unitW(t,days)}</h3>
     <p>${p.b?'':'Докосни <b>последния ден</b> (или потвърди само този).<br>'}Остават дни отпуск: ${b0.vacLeft} → <b>${a1?a1.vacLeft:a0.vacLeft}</b></p>
     <p>Край на ${MN[P0.m].toLowerCase()}: ${f1(b0.mon)} → <b>${f1(a0.mon)}</b>${P1&&P1.m!==P0.m?` · ${MN[P1.m].toLowerCase()}: ${f1(b1.mon)} → <b>${f1(a1.mon)}</b>`:''}</p>
+    ${exLine(excessOf(plan))}
     <div class="two"><button class="btn g" id="plancancel">Отказ</button><button class="btn" id="planok"${days?'':' disabled'}>Потвърди</button></div>`}
   $('#planbody').innerHTML=h;document.body.style.setProperty('--pb',P.offsetHeight+'px');
   if(was)anim(P,[{transform:'translateY(60px)',opacity:0},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.32,1.2,.6,1)'})}
 function planOk(){const p=ui.plan,t=vacT(),plan=planRange(),n=plan.filter(x=>x[1]===t.c).length;if(!n)return;
-  change(`Отпуск ${short(p.a)}${p.b?' – '+short(p.b):''} · ${n} ${unitW(t,n)}`,()=>plan.forEach(([x,c])=>setT(x,c)));endPlan();renderAll()}
+  leaveChange(`Отпуск ${short(p.a)}${p.b?' – '+short(p.b):''} · ${n} ${unitW(t,n)}`,plan);endPlan();renderAll()}
+/* отпуск с повече часове от смените → разликата отива в компенсации */
+function workedIn(k0,k1){const a=sumRange(k0,k1);return a.wh+a.wn}
+function excessOf(pairs){if(!pairs.length||!pairs.some(([x,c])=>(T(c)||{}).k==='vac'))return 0;const ks=pairs.map(p=>p[0]).sort(),k0=ks[0],k1=ks[ks.length-1];
+  const snap=JSON.stringify(S),b=workedIn(k0,k1);pairs.forEach(([x,c])=>setT(x,c));const a=workedIn(k0,k1);S=JSON.parse(snap);return Math.round((a-b)*100)/100}
+function leaveChange(label,pairs){const ex=excessOf(pairs),ks=pairs.map(p=>p[0]).sort(),k0=ks[0],k1=ks[ks.length-1];
+  change(label,()=>{pairs.forEach(([x,c])=>setT(x,c));if(ex>0.05)S.ledger.push({d:k0,h:ex,n:`Отпуск ${short(k0)}${k1!==k0?' – '+short(k1):''}: часове над смените`,auto:1})});
+  if(ex>0.05){toast(`${label} · +${fmt(ex)} ч към компенсации`,'undo');showExcess(ex)}return ex}
+function showExcess(ex){const el=$('#toast');anim(el,[{transform:'translate(-50%,0) scale(1)'},{transform:'translate(-50%,0) scale(1.06)'},{transform:'translate(-50%,0)'}],{duration:500,delay:300,fill:'none'})}
+const exLine=ex=>ex>0.05?`<p style="color:var(--coral);font-weight:600;margin-top:4px">Отпускът е с ${fmt(ex)} ч повече от смените в тези дни → <b>+${fmt(ex)} ч към компенсации</b></p>`:'';
 function compData(){
   let b=+S.compStart||0;const rows=[];
   for(const [k,o] of Object.entries(S.days)){
@@ -775,7 +792,7 @@ function multiPrev(){const t=T(eff(cur));if(!t)return;const n=Math.max(1,Math.mi
   $('#mprev').innerHTML=`<p class="note2" style="margin:0 0 6px">${esc(t.n)}: ${list.map(short).join(', ')}${offs.length?`<br>Почивка (събота, неделя, празник): ${offs.map(short).join(', ')}`:''}${P.cnt<n?' (няма повече смени в графика)':''}</p><div class="list" style="margin-top:0">
    ${row(`Край на ${MN[p.m].toLowerCase()}`,f1(b.mon),{t:f1(a.mon),c:col(a.mon)})}
    ${b.per?row(`Край на периода (${b.per.lbl})`,f1(b.per.v),{t:f1(a.per.v),c:col(a.per.v)}):''}
-   ${t.k==='vac'?row('Остават дни отпуск',b.vacLeft,{t:a.vacLeft,c:a.vacLeft<0?'var(--red)':'var(--ink)'}):''}</div>`;
+   ${t.k==='vac'?row('Остават дни отпуск',b.vacLeft,{t:a.vacLeft,c:a.vacLeft<0?'var(--red)':'var(--ink)'}):''}</div>${(()=>{const sn=JSON.stringify(S);setT(cur,null);const e=excessOf(P.out);S=JSON.parse(sn);return exLine(e)})()}`;
   $('#mprev').dataset.plan=JSON.stringify(P.out);$('#mprev').dataset.cnt=P.cnt}
 function openDay(k){cur=k;ui.open=true;const p=parse(k),H=hol(p.y),o=S.days[k]||{};
   $('#sdate').textContent=`${p.d} ${MN[p.m].toLowerCase()}, ${WD[new Date(p.y,p.m,p.d).getDay()]}`;
@@ -801,6 +818,7 @@ document.addEventListener('click',e=>{
   if(el.closest('#quick')){quickPick(el);return}
   buzz(7);
   if(el.id==='undo'||el.id==='ubtn'){doUndo();return}
+  if(el.id==='rbtn'){if(REDO.length)doRedo();else toast('Няма какво да се повтори');return}
   if(el.id==='planvac'){startPlan();return}
   if(el.id==='plancancel'){endPlan();return}
   if(el.id==='planok'){planOk();return}
@@ -823,16 +841,16 @@ document.addEventListener('click',e=>{
     if(ui.brush&&ui.range){
       if(!ui.rStart){ui.rStart=k;renderBrush();renderGrid();return}
       let a=ui.rStart,b=k;if(b<a)[a,b]=[b,a];ui.rStart=null;const t=T(ui.brush);let n=0,days=0;
-      if(['vac','comp','sick'].includes(t.k)){const P=leavePlan(a,t,0,b);n=P.cnt;change('',()=>P.out.forEach(([x,c])=>setT(x,c)))}
+      if(['vac','comp','sick'].includes(t.k)){const P=leavePlan(a,t,0,b);n=P.cnt;leaveChange(`${t.n} ${short(a)} – ${short(b)} · ${n} ${unitW(t,n)}`,P.out)}
       else change('',()=>{for(let x=a;x<=b;x=kadd(x,1)){days++;setT(x,ui.brush)}});
-      relabel(`${t.n} ${short(a)} – ${short(b)} · ${['vac','comp','sick'].includes(t.k)?n+' '+unitW(t,n):days+' дни'}`);
+      if(!['vac','comp','sick'].includes(t.k))relabel(`${t.n} ${short(a)} – ${short(b)} · ${days} дни`);
       renderAll();$('#grid').querySelectorAll('.c').forEach(c=>{const x=c.dataset.k;if(x>=a&&x<=b)anim(c,[{transform:'scale(.85)',opacity:.4},{transform:'none',opacity:1}],{duration:450,delay:(dnum(x)-dnum(a))*25,easing:SP})});return}
-    if(ui.brush){const o=S.days[k],off=o&&o.t===ui.brush;change(`${short(k)}: ${off?'по график':T(ui.brush).n}`,()=>setT(k,off?null:ui.brush));ui.pop=k;renderAll()}else showQuick(k,el);return}
-  if(el.classList.contains('tb')){const c=el.dataset.c;if(eff(cur)===c)return;change(`${short(cur)}: ${T(c).n}`,()=>setT(cur,c));sheetTypes();anim($(`#stypes .tb[data-c="${CSS.escape(c)}"] b`),[{transform:'scale(.6)'},{transform:'scale(1.15)',offset:.6},{transform:'none'}],{duration:450,easing:SP,fill:'none'});return}
+    if(ui.brush){const o=S.days[k],off=o&&o.t===ui.brush;if(!off&&T(ui.brush).k==='vac')leaveChange(`${short(k)}: ${T(ui.brush).n}`,[[k,ui.brush]]);else change(`${short(k)}: ${off?'по график':T(ui.brush).n}`,()=>setT(k,off?null:ui.brush));ui.pop=k;renderAll()}else showQuick(k,el);return}
+  if(el.classList.contains('tb')){const c=el.dataset.c;if(eff(cur)===c)return;if(T(c).k==='vac')leaveChange(`${short(cur)}: ${T(c).n}`,[[cur,c]]);else change(`${short(cur)}: ${T(c).n}`,()=>setT(cur,c));sheetTypes();anim($(`#stypes .tb[data-c="${CSS.escape(c)}"] b`),[{transform:'scale(.6)'},{transform:'scale(1.15)',offset:.6},{transform:'none'}],{duration:450,easing:SP,fill:'none'});return}
   if(el.id==='mminus'||el.id==='mplus'){const i=$('#mn');i.value=Math.max(1,Math.min(60,(parseInt(i.value)||1)+(el.id==='mplus'?1:-1)));multiPrev();return}
   if(el.id==='mpick'){const t=T(eff(cur)),k=cur;if(!t)return;ui.brush=t.c;ui.range=true;ui.rStart=k;closeDay();setTimeout(()=>{showPanel('brush');renderBrush();renderGrid();toast(`От ${short(k)} — докосни последния ден`)},300);return}
   if(el.id==='mapply'){const t=T(eff(cur)),plan=JSON.parse($('#mprev').dataset.plan||'[]'),n=+$('#mprev').dataset.cnt||0;if(!t||!plan.length)return;
-    change(`${t.n}: ${n} ${unitW(t,n)} от ${short(plan[0][0])}`,()=>plan.forEach(([x,c])=>setT(x,c)));closeDay();return}
+    leaveChange(`${t.n}: ${n} ${unitW(t,n)} от ${short(plan[0][0])}`,plan);closeDay();return}
   if(el.id==='srev'){change(`${short(cur)}: по график`,()=>setT(cur,null));sheetTypes();return}
   if(el.id==='sclr'){const k=cur;change(`${short(k)}: изчистен`,()=>{delete S.days[k]});closeDay();return}
   if(el.id==='sdone'){closeDay();return}
@@ -861,7 +879,7 @@ document.addEventListener('fullscreenchange',fsIcon);
 if(!document.fullscreenEnabled)$('#fs').hidden=true;
 /* винаги на цял екран: при инсталирано приложение го прави манифестът; иначе — при първото докосване */
 {const isFS=()=>document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches;
- if(matchMedia('(display-mode: fullscreen)').matches)$('#fs').hidden=true;
+ if(matchMedia('(display-mode: fullscreen)').matches||S.autoFS!==false)$('#fs').hidden=true;
  const go=()=>{if(S.autoFS===false||isFS()||!document.fullscreenEnabled)return;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})};
  addEventListener('pointerup',go,{capture:true});}
 $('#mn').addEventListener('input',multiPrev);
@@ -871,7 +889,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='va'||t.id==='vc'){const y=t.dataset.y,v=S.vac[y]||(S.vac[y]={a:20,c:0});v[t.id==='va'?'a':'c']=parseFloat(t.value)||0;save();renderVac();return}
   if(t.id==='snorm'||t.id==='snf'){S[t.id==='snorm'?'norm':'nf']=parseFloat(String(t.value).replace(',','.'))||0;save();renderMonth();return}
   if(t.id==='cst'){S.compStart=parseFloat(t.value)||0;save();renderComp();return}
-  if(t.id==='afs'){S.autoFS=t.checked;save();if(!t.checked&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});return}
+  if(t.id==='afs'){S.autoFS=t.checked;$('#fs').hidden=t.checked||!document.fullscreenEnabled;save();if(!t.checked&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});return}
   if(t.id==='bubl'){change(t.checked?'Цветни полета: включени':'Цветни полета: изключени',()=>{S.bubbles=t.checked});renderGrid();return}
   if(t.id==='holn'){S.holNorm=t.checked;save();renderAll();return}
   if(t.dataset.s){const [a,b]=t.dataset.s.split('.'),v=t.value;S[a][b]=b==='cur'?v:(parseFloat(String(v).replace(',','.'))||0);save();renderMonth();return}
@@ -934,7 +952,7 @@ function showQuick(k,cell){qk=k;const q=$('#quick'),cv=eff(k);
   anim(q,[{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:SP});
   q.querySelectorAll('button').forEach((b,i)=>anim(b,[{transform:'scale(.5)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:40+i*30,easing:SP}))}
 function hideQuick(){const q=$('#quick');if(q.hidden)return;document.querySelectorAll('.c.lp').forEach(c=>c.classList.remove('lp'));const a=anim(q,[{opacity:1},{transform:'scale(.7)',opacity:0}],{duration:160,fill:'forwards'});const f=()=>{q.hidden=true;a&&a.cancel()};if(a)a.onfinish=f;else f();qk=null}
-function quickPick(b){const k=qk,c=b.dataset.qc;if(k==null)return;if(b.dataset.more){hideQuick();openDay(k);return}const t0=T(c);if(t0&&['vac','sick','comp'].includes(t0.k)&&c!==eff(k)){hideQuick();openDay(k);setT(k,c);pendLabel=`${short(k)}: ${t0.n}`;save();sheetTypes();toast(`${short(k)}: ${t0.n}`,'undo');return}buzz(10);change(`${short(k)}: ${c?T(c).n:'по график'}`,()=>setT(k,c||null));hideQuick();ui.pop=k;renderAll()}
+function quickPick(b){const k=qk,c=b.dataset.qc;if(k==null)return;if(b.dataset.more){hideQuick();openDay(k);return}const t0=T(c);if(t0&&['vac','sick','comp'].includes(t0.k)&&c!==eff(k)){hideQuick();if(t0.k==='vac')leaveChange(`${short(k)}: ${t0.n}`,[[k,c]]);else change(`${short(k)}: ${t0.n}`,()=>setT(k,c));openDay(k);return}buzz(10);change(`${short(k)}: ${c?T(c).n:'по график'}`,()=>setT(k,c||null));hideQuick();ui.pop=k;renderAll()}
 document.addEventListener('pointerdown',e=>{if(!$('#quick').hidden&&!e.target.closest('#quick'))hideQuick()},true);
 {let timer=null,sx=0,sy=0;const g=$('#grid');
  g.addEventListener('contextmenu',e=>e.preventDefault());
