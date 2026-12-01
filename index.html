@@ -435,7 +435,7 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 /* ---- diary, warnings, QR, ask ---- */
 #slog{margin-top:8px;padding:12px}#slog h3{font-size:15px;margin-bottom:8px}
 .li.log{align-items:flex-start;padding:8px 0;min-height:0}.li.log b{font-variant-numeric:tabular-nums;min-width:46px;color:var(--coral)}.li.log .n{white-space:pre-wrap;word-break:break-word}
-.logadd{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:6px;margin-top:8px}.logadd .btn{padding:0;font-size:22px;min-height:44px}
+.logadd{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:6px;margin-top:8px}.logadd #logt{min-width:104px;font-variant-numeric:tabular-nums}.logadd .btn{padding:0;font-size:22px;min-height:44px}
 .nowbar .warn{border-color:rgba(255,159,10,.6)!important}.nowbar .warn b{background:rgba(255,159,10,.25)!important;color:#ff9f0a!important}
 .qr{background:#fff;border-radius:16px;padding:10px;margin-top:10px;max-width:320px}.qr svg{display:block;width:100%;height:auto}
 .askbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
@@ -1020,8 +1020,7 @@ document.addEventListener('click',e=>{
   if(el.id==='bcopy'){const s=JSON.stringify(S);navigator.clipboard.writeText(s).then(()=>{$('#bmsg').textContent='Копирано. Запиши го някъде, напр. в бележка.'},()=>{$('#btxt').value=s;$('#btxt').select();$('#bmsg').textContent='Копирай текста от полето ръчно.'});return}
   if(el.id==='brest'){try{const d=JSON.parse($('#btxt').value);if(!d.types||!d.days)throw 0;S=d;save();renderAll();$('#bmsg').textContent='Данните са възстановени.'}catch(x){$('#bmsg').textContent='Текстът не е валидно копие.'}return}
 });
-$('#scrim').addEventListener('click',e=>{const sc=$('#scrim');sc.style.pointerEvents='none';const c=document.elementFromPoint(e.clientX,e.clientY);sc.style.pointerEvents='';
-  const cell=c&&c.closest&&c.closest('.c');closeDay();if(cell&&cell.dataset.k)setTimeout(()=>openDay(cell.dataset.k),320)});
+$('#scrim').addEventListener('click',()=>closeDay());
 $('#bload').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.types||!d.days)throw 0;S=d;migrate();save();renderAll();$('#bmsg').textContent='Данните са заредени от файла.'}catch(x){$('#bmsg').textContent='Файлът не е валидно копие.'}e.target.value=''});
 const fsIcon=()=>{$('#fsi').setAttribute('d',document.fullscreenElement?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};
 $('#fs').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){setSt('Цял екран не е позволен тук');setTimeout(stIdle,3000)}});
@@ -1105,7 +1104,8 @@ function showQuick(k,cell){qk=k;const q=$('#quick'),cv=eff(k);
   q.querySelectorAll('button').forEach((b,i)=>anim(b,[{transform:'scale(.5)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:40+i*30,easing:SP}))}
 function hideQuick(){const q=$('#quick');if(q.hidden)return;document.querySelectorAll('.c.lp').forEach(c=>c.classList.remove('lp'));const a=anim(q,[{opacity:1},{transform:'scale(.7)',opacity:0}],{duration:160,fill:'forwards'});const f=()=>{q.hidden=true;a&&a.cancel()};if(a)a.onfinish=f;else f();qk=null}
 function quickPick(b){const k=qk,c=b.dataset.qc;if(k==null)return;if(b.dataset.more){hideQuick();openDay(k);return}const t0=T(c);if(t0&&['vac','sick','comp'].includes(t0.k)&&c!==eff(k)){hideQuick();if(t0.k==='vac')leaveChange(`${short(k)}: ${t0.n}`,[[k,c]]);else change(`${short(k)}: ${t0.n}`,()=>setT(k,c));openDay(k);return}buzz(10);change(`${short(k)}: ${c?T(c).n:'по график'}`,()=>setT(k,c||null));hideQuick();ui.pop=k;renderAll()}
-document.addEventListener('pointerdown',e=>{if(!$('#quick').hidden&&!e.target.closest('#quick'))hideQuick()},true);
+let swallow=0;document.addEventListener('pointerdown',e=>{if(!$('#quick').hidden&&!e.target.closest('#quick')){hideQuick();swallow=Date.now()}},true);
+document.addEventListener('click',e=>{if(swallow&&Date.now()-swallow<800){swallow=0;e.stopPropagation();e.preventDefault()}},true);
 {let timer=null,sx=0,sy=0;const g=$('#grid');
  g.addEventListener('contextmenu',e=>e.preventDefault());
  g.addEventListener('pointerdown',e=>{const c=e.target.closest('.c');if(!c)return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
