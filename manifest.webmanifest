@@ -30,5 +30,59 @@
   "display_override": [
     "fullscreen",
     "standalone"
+  ],
+  "shortcuts": [
+    {
+      "name": "Дневник за днес",
+      "short_name": "Дневник",
+      "description": "Запиши какво се случи на смяната",
+      "url": "./?go=log",
+      "icons": [
+        {
+          "src": "sc-log.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Часове и заплата",
+      "short_name": "Часове",
+      "description": "Часове и очаквана заплата за месеца",
+      "url": "./?go=month",
+      "icons": [
+        {
+          "src": "sc-month.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Отпуск",
+      "short_name": "Отпуск",
+      "description": "Остатък и планиране на отпуск",
+      "url": "./?go=vac",
+      "icons": [
+        {
+          "src": "sc-vac.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Месечен отчет",
+      "short_name": "Отчет",
+      "description": "Отчет за печат или PDF",
+      "url": "./?go=report",
+      "icons": [
+        {
+          "src": "sc-report.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

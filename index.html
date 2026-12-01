@@ -441,6 +441,94 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 .askbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
 .askc{max-width:380px;width:100%;padding:18px;border-radius:24px;background:light-dark(#fff,#2c2c2e)!important}.askc h3{margin:0 0 6px}.askc p{margin:0;color:var(--mute);font-size:14px}
 :root[data-skin=grey] .askc{background:#3a3a3d!important}
+
+/* ---------- заключване ---------- */
+#lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:var(--bg);text-align:center;overflow:auto;-webkit-user-select:none;user-select:none}
+:root[data-skin=grey] #lock{background:linear-gradient(180deg,#7b7b7d 0%,#686869 40%,#58585a 75%,#4d4d4f 100%)}
+#lock[hidden]{display:none}
+#lock .lico{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(160deg,#f59a86,#ef7f6a);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(0,0,0,.18),0 12px 26px rgba(0,0,0,.28)}
+#lock .lico svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#lock h2{margin:18px 0 4px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+#lock .lsub{margin:0;min-height:42px;max-width:300px;font-size:14px;line-height:1.4;color:var(--mute)}
+#lock .lsub.err{color:#ffb4a6}
+:root[data-skin=light] #lock .lsub.err{color:var(--red)}
+#lock .dots{display:flex;gap:18px;margin:14px 0 26px}
+#lock .dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);opacity:.45;transition:background .15s,opacity .15s,transform .2s cubic-bezier(.34,1.56,.64,1)}
+#lock .dots i.on{background:var(--ink);opacity:1;transform:scale(1.12)}
+#lock .dots.shake{animation:lshake .42s}
+@keyframes lshake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+#lock .pad{display:grid;grid-template-columns:repeat(3,74px);gap:16px 26px}
+#lock .pad button{width:74px;height:74px;border-radius:50%;font-size:29px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.13));border:1px solid var(--edge);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -3px 6px rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.2);transition:transform .12s,background .12s;display:grid;place-items:center}
+#lock .pad button:active{transform:scale(.93);background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.3))}
+#lock .pad button.q{background:none;border-color:transparent;box-shadow:none}
+#lock .pad button.q svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lock .pad button[disabled]{opacity:.3;pointer-events:none}
+#lock .pad button.nil{visibility:hidden}
+#lock .lfoot{margin-top:22px;min-height:44px;display:flex;gap:8px;justify-content:center}
+#lock .lfoot button{min-height:44px;padding:0 16px;font-size:15px;font-weight:600;color:var(--mute);border-radius:999px}
+#lock.cover>*:not(.lico){display:none}
+@media (max-height:640px){#lock .pad{grid-template-columns:repeat(3,62px);gap:10px 22px}#lock .pad button{width:62px;height:62px;font-size:25px}#lock .dots{margin:10px 0 16px}#lock h2{margin-top:10px}#lock .lico{width:50px;height:50px;border-radius:17px}}
+input[type=checkbox]{accent-color:var(--coral)}.rowsw{display:flex;align-items:center;gap:10px;min-height:50px;font-size:15px;padding:8px 0;line-height:1.3}.rowsw .n{flex:1}.rowsw input[type=checkbox]{width:22px;min-height:22px;flex:none}.rowsw select{width:auto;min-height:38px;padding:6px 10px;font-size:15px}
+/* ---------- диалог с избор ---------- */
+.askc .acts{display:grid;gap:8px;margin-top:14px}.askc .acts .btn{width:100%}
+.askc .acts .btn.q{background:none!important;border:0!important;box-shadow:none!important;color:var(--mute);min-height:40px;font-size:15px}
+.askbox{animation:afade .22s}.askc{animation:apop .32s cubic-bezier(.34,1.3,.64,1)}
+@keyframes afade{from{opacity:0}}@keyframes apop{from{transform:scale(.92);opacity:0}}
+/* ---------- дневник: търсене ---------- */
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.acts2 .btn{font-size:15px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.acts2 .btn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dsearch{position:relative;margin-top:2px}.dsearch input{padding-left:42px;padding-right:42px;border-radius:999px}
+.dsearch input::-webkit-search-cancel-button{display:none}
+.dsearch svg{position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-9.5px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.dsearch .x{position:absolute;right:4px;top:50%;margin-top:-20px;width:40px;height:40px;font-size:22px;color:var(--mute);border-radius:50%}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}.seg3::before{width:calc((100% - 6px)/3)}.seg3 button{height:36px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.dcount{font-size:13px;color:var(--mute);margin:12px 4px 0}
+.dday{margin-top:10px;border-radius:20px;padding:4px 14px 6px;background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.05));border:1.5px solid var(--edge)}
+:root[data-skin=grey] .dday{background:rgba(255,255,255,.1)}
+.dday .dh{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;font-size:14px;font-weight:700}
+.dday .dh i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--b,#8e8e93) 30%,transparent);color:color-mix(in srgb,var(--b,#8e8e93) 55%,var(--ink))}
+.dday .dh span{flex:1}.dday .dh small{font-weight:500;color:var(--mute)}
+.dday .dh svg{width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dday .de{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--sep);font-size:15px;line-height:1.4}
+.dday .de b{min-width:46px;font-variant-numeric:tabular-nums;color:var(--coral);font-weight:700}
+.dday .de b.nt{color:var(--mute);font-weight:600;font-size:12px;padding-top:2px}
+.dday .de span{flex:1;white-space:pre-wrap;word-break:break-word}
+mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1px}
+.dempty{text-align:center;padding:26px 10px 8px;color:var(--mute);font-size:14px}.dempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.dexp .btn{font-size:15px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.slogh{display:flex;align-items:center;justify-content:space-between;gap:8px}.slogh h3{margin:0}
+.lnk2{font-size:13px;font-weight:600;color:var(--mute);min-height:32px;padding:0 2px;display:inline-flex;align-items:center;gap:2px}
+/* ---------- отчет / документ за печат ---------- */
+#doc{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:light-dark(#d9dbe0,#2a2a2d);color:var(--ink)}
+:root[data-skin=grey] #doc{background:#4a4a4c}
+#doc[hidden]{display:none}
+#doc .dbar{flex:none;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+#doc .dbar h3{flex:1;margin:0;font-size:17px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#doc .dbar .rb{flex:none}
+#doc .dopt{flex:none;display:flex;gap:8px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+#doc .dopt::-webkit-scrollbar{display:none}
+#doc .dopt input[type=text]{flex:1 1 120px;min-width:120px;min-height:40px;border-radius:999px;padding:6px 14px;font-size:15px}
+#doc .tg{flex:none;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute);background:var(--fill);border:1px solid var(--edge);display:flex;align-items:center;gap:6px;white-space:nowrap}
+#doc .tg::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;flex:none}
+#doc .tg.on{color:var(--ink)}#doc .tg.on::before{background:var(--coral);border-color:var(--coral);box-shadow:inset 0 0 0 2.5px light-dark(#fff,#4a4a4c)}
+#doc .dscroll{flex:1;overflow:auto;padding:4px 8px 16px;-webkit-overflow-scrolling:touch}
+#doc .dfoot{flex:none;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.18))}
+#doc .dfoot .btn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;padding:0 10px}
+#doc .dfoot .btn:not(.g){background:linear-gradient(180deg,#f59a86,#ef7f6a);color:#fff}
+#doc .dfoot svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#docpage{width:794px;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.35);border-radius:3px;transform-origin:0 0}
+@media print{
+  @page{size:A4;margin:11mm 12mm}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  body::before,body::after{display:none!important}
+  body>*:not(#doc){display:none!important}
+  #doc{position:static!important;display:block!important;background:#fff!important}
+  #doc .dbar,#doc .dopt,#doc .dfoot{display:none!important}
+  #doc .dscroll{overflow:visible!important;padding:0!important}
+  #docpage{width:auto!important;zoom:1!important;box-shadow:none!important;margin:0!important}
+  #docpage .docpage{padding:0!important;min-height:0!important}
+}
+.askbox{z-index:120}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.c,#sheet,.ring .pr{transition:none;animation:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7a6f5"/><stop offset=".5" stop-color="#f59a86"/><stop offset="1" stop-color="#8fdcb2"/></linearGradient></defs></svg>
@@ -466,6 +554,7 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <section class="pn" id="month"></section>
 <section class="pn" id="vac"></section>
 <section class="pn" id="comp"></section>
+<section class="pn" id="diary"></section>
 <section class="pn" id="settings"><h2>Настройки</h2>
 <p class="sub">Екип (смяна)</p>
 <div class="seg" id="team" role="group" aria-label="Екип" style="margin-bottom:4px"><button data-team="0">см.А</button><button data-team="1">см.Б</button><button data-team="2">см.В</button><button data-team="3">см.Г</button></div>
@@ -504,26 +593,38 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <p class="sub">Компенсации</p>
 <label for="cst">Начален баланс в часове</label>
 <input type="number" id="cst" step="0.5">
-<button class="btn g" id="tipsagain" style="width:100%;margin-top:16px">Покажи подсказките отново</button>
-<p class="sub">Смени в календара на телефона</p>
-<div class="two" style="margin-top:0"><div><label for="icsm">Период</label><select id="icsm"><option value="3">3 месеца</option><option value="6" selected>6 месеца</option><option value="12">12 месеца</option></select></div><div><label for="icsr">Напомняне</label><select id="icsr"><option value="eve">Вечерта преди (21:00)</option><option value="120">2 ч преди</option><option value="60">1 ч преди</option><option value="0">Без</option></select></div></div>
-<button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
-<p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
+<p class="sub">Заключване</p>
+<div id="lockset"></div>
+<p class="sub">Резервно копие</p>
+<p class="msg" id="bkstat" style="margin:-4px 4px 10px"></p>
+<div class="two" id="bkbtns" style="margin-top:0"><button class="btn" id="bfile">Запази файл</button><button class="btn g" id="bshare">Изпрати…</button></div>
+<label class="btn g" style="display:grid;place-items:center;margin:10px 0 0;color:var(--ink);font-size:16px">Зареди копие от файл<input type="file" id="bload" accept=".json,.txt,application/json,text/plain" hidden></label>
+<details class="smore" style="margin-top:6px"><summary>Копие като текст (резервен начин)</summary>
+<div class="two" style="margin-top:4px"><button class="btn g" id="bcopy">Копирай</button><button class="btn g" id="brest">Възстанови</button></div>
+<textarea id="btxt" placeholder="Постави копираните данни тук и натисни „Възстанови“" style="margin-top:10px"></textarea></details>
+<p class="msg" id="bmsg"></p>
 <p class="sub">Прехвърляне на друг телефон</p>
 <button class="btn" id="qrbtn" style="width:100%">Покажи QR код</button>
 <div id="qrbox"></div>
 <p class="msg">Сканирай кода с камерата на новия телефон и отвори връзката в Chrome. Данните отиват директно, без интернет сървър.</p>
-<p class="sub">Резервно копие</p>
-<p class="msg" style="margin-top:-4px">Данните се пазят само на този телефон. Свали си копие от време на време и преди смяна на телефона.</p>
-<div class="two" style="margin-top:0"><button class="btn" id="bfile">Свали файл</button><label class="btn g" style="display:grid;place-items:center;margin:0;color:var(--ink);font-size:16px">Зареди файл<input type="file" id="bload" accept=".json,application/json" hidden></label></div>
-<div class="two"><button class="btn g" id="bcopy">Копирай като текст</button><button class="btn g" id="brest">Възстанови от текст</button></div>
-<textarea id="btxt" placeholder="Постави копираните данни тук и натисни „Възстанови“" style="margin-top:10px"></textarea>
-<p class="msg" id="bmsg"></p>
+<p class="sub">Смени в календара на телефона</p>
+<div class="two" style="margin-top:0"><div><label for="icsm">Период</label><select id="icsm"><option value="3">3 месеца</option><option value="6" selected>6 месеца</option><option value="12">12 месеца</option></select></div><div><label for="icsr">Напомняне</label><select id="icsr"><option value="eve">Вечерта преди (21:00)</option><option value="120">2 ч преди</option><option value="60">1 ч преди</option><option value="0">Без</option></select></div></div>
+<button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
+<p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
+<button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
+
 </section>
 </div>
 
 <nav class="tabs glass" aria-label="Раздели"><button class="tab" data-tab="brush"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg><span>Смени</span></button><button class="tab" data-tab="month"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span>Часове</span></button><button class="tab" data-tab="vac"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span>Отпуск</span></button><button class="tab" data-tab="comp"><svg viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></svg><span>Компенс.</span></button><button class="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/></svg><span>Настройки</span></button></nav>
 
+<div id="lock" hidden role="dialog" aria-modal="true" aria-label="Заключено"></div>
+<div id="doc" hidden role="dialog" aria-modal="true" aria-label="Документ за печат">
+<div class="dbar"><button class="rb" id="dclose" aria-label="Затвори"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="rb" id="dprev" aria-label="Предишен месец"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="dtitle"></h3><button class="rb" id="dnext" aria-label="Следващ месец"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span style="width:44px;flex:none"></span></div>
+<div class="dopt"><input type="text" id="dname" placeholder="Име (по желание)" autocomplete="name" aria-label="Име в документа" maxlength="60"><button class="tg" id="dtpay" aria-pressed="false">Заплата</button><button class="tg" id="dtlog" aria-pressed="false">Дневник</button></div>
+<div class="dscroll"><div id="docpage"></div></div>
+<div class="dfoot"><button class="btn g" id="dfile"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 13v6h14v-6"/></svg>Файл</button><button class="btn" id="dprint"><svg viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H5v-7h14v7h-2M7 14h10v6H7z"/></svg>Печат / PDF</button></div>
+</div>
 <div id="scrim" hidden></div>
 <div id="quick" class="glass" hidden></div>
 <div id="toast" hidden role="status"></div>
@@ -534,7 +635,7 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <p id="sdate"></p><div id="shol"></div>
 <div id="stypes"></div>
 <div id="sbase"></div>
-<div id="slog" class="card2"><h3>Дневник на смяната</h3><div id="loglist"></div>
+<div id="slog" class="card2"><div class="slogh"><h3>Дневник на смяната</h3><button class="lnk2" id="logall">Всички записи ›</button></div><div id="loglist"></div>
 <div class="logadd"><input type="time" id="logt" aria-label="Час"><input id="logx" placeholder="Какво се случи…" enterkeyhint="done"><button class="btn" id="logadd" aria-label="Добави">+</button></div></div>
 <div id="smulti" class="card2" hidden><h3 id="smt">Отпуск за няколко смени</h3>
 <div style="display:flex;align-items:center;gap:10px"><button class="rb" id="mminus" aria-label="По-малко">−</button><input type="number" id="mn" min="1" max="60" value="1" inputmode="numeric" style="width:70px;text-align:center;font-weight:800;font-size:20px"><button class="rb" id="mplus" aria-label="Повече">+</button><span id="mlbl" style="font-size:14px;color:var(--mute)">смени от тази дата</span></div>
@@ -713,6 +814,7 @@ function renderNow(){const tk=kadd(TODAY,1),tt=T(eff(TODAY)),tm=T(eff(tk));
   const chip=(lbl,k,t,extra)=>`<button data-go="${k}" style="${t?'--b:'+t.col:''}"><b>${t?esc(t.c):'–'}</b>${lbl} · ${t?esc(t.n).toLowerCase():'—'}${t&&t.from&&t.k==='work'?` <small>${t.from}–${t.to}</small>`:''}${extra||''}</button>`;
   let h=chip('Днес',TODAY,tt)+chip('Утре',tk,tm);
   if(!(tm&&tm.k==='work')){for(let i=2;i<=21;i++){const k=kadd(TODAY,i),t=T(eff(k));if(t&&t.k==='work'){const d=kdate(k);h+=`<button data-go="${k}" style="--b:${t.col}"><b>${esc(t.c)}</b>Следваща · ${WS[d.getDay()]} ${short(k)}${t.from?` <small>${t.from}</small>`:''}</button>`;break}}}
+  if(bkDue())h=`<button class="warn" id="bkchip" style="--b:#ff9f0a"><b>!</b>Резервно копие${BKI.t?' · '+agoTxt(BKI.t):''}</button>`+h;
   for(const w of warnings())h=`<button class="warn" data-tab3="${w.tab}" style="--b:#ff9f0a"><b>!</b>${esc(w.t)}</button>`+h;
   if(tt&&tt.k==='work'||(T(eff(kadd(TODAY,-1)))||{}).nh>0)h+=`<button id="logtoday" style="--b:#8e8e93"><b>✎</b>Дневник</button>`;
   const nh=nextHolidays(1,60)[0];if(nh){const t=T(eff(nh.k));h+=`<button data-go="${nh.k}" style="--b:#e5604b"><b>★</b>${esc(nh.n)} ${short(nh.k)}${t?` <small>${esc(t.n).toLowerCase()}</small>`:''}</button>`}
@@ -762,7 +864,8 @@ function renderMonth(){
   <span class="delta" style="--c:${diff<0?'var(--red)':'var(--ink)'}">${diff>0?'+':''}${f1(diff)} ч ${diff<0?'под':'над'} нормата</span>
   <div class="list">${S.types.filter(t=>cnt[t.c]).map(t=>`<div class="li"><i class="dot" style="${sty(t)}"></i><span class="n">${esc(t.n)}</span><span class="v">${cnt[t.c]}</span></div>`).join('')}
   <div class="li"><span class="n">Извънредни</span><span class="v">${ot?'+'+fmt(ot):'0'} ч</span></div><div class="li"><span class="n">Смени на празник</span><span class="v">${hw}</span></div></div>
-  <p class="note2">„+“ са нощните часове, превърнати в дневни (×${String(S.nf).replace('.',',')}).${leave?` Отпуск: ${leave} ${leave===1?'делничен ден':'делнични дни'} × ${fmt(+S.norm||0)} ч.`:''}${A.sickH?` Болничен: ${fmt(A.sickH)} ч.`:''}</p>${sumCard()}${payCard()}`;
+  <p class="note2">„+“ са нощните часове, превърнати в дневни (×${String(S.nf).replace('.',',')}).${leave?` Отпуск: ${leave} ${leave===1?'делничен ден':'делнични дни'} × ${fmt(+S.norm||0)} ч.`:''}${A.sickH?` Болничен: ${fmt(A.sickH)} ч.`:''}</p>
+  <div class="acts2"><button class="btn g" id="repbtn">${IC.print}Отчет за печат</button><button class="btn g" data-tab2="diary">${IC.book}Дневник</button></div>${sumCard()}${payCard()}`;
 }
 function sumCard(){const L=+S.sum.len||1;if(L<2)return'';const st=+S.sum.start||0;let m0=ui.m-((((ui.m-st)%L)+L)%L),y0=ui.y;if(m0<0){m0+=12;y0--}
   let m1=m0+L-1,y1=y0;if(m1>11){m1-=12;y1++}
@@ -912,9 +1015,315 @@ function renderSettings(){
   document.querySelectorAll('[data-s]').forEach(el=>{const [a,b]=el.dataset.s.split('.');el.value=S[a][b]??''});
   $('#holn').checked=!!S.holNorm;$('#bubl').checked=!!S.bubbles;$('#afs').checked=S.autoFS!==false;{const k=S.skin||'grey';$('#skin').style.setProperty('--i',k==='grey'?0:1);$('#skin').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.skin===k))}
   $('#nkind').innerHTML=ko;$('#cst').value=+S.compStart||0;$('#snorm').value=S.norm;$('#snf').value=S.nf;
+  renderLockSet();renderBk();
   $('#banner').innerHTML=S.setup?'':'<div class="glass banner">Показана е примерна ротация. <a href="#settings" id="gos">Настрой своята</a></div>';
 }
-function renderAll(){renderGrid();renderBrush();renderMonth();renderVac();renderComp();renderSettings()}
+function renderAll(){renderGrid();renderBrush();renderMonth();renderVac();renderComp();renderSettings();if(ui.panel==='diary')renderDiaryRes();if(docS)renderDoc()}
+
+/* =====================================================================
+   Общи помощници: диалог с избор, сваляне и споделяне на файл
+   ===================================================================== */
+const IC={
+  share:'<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 13v6h14v-6"/></svg>',
+  print:'<svg viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H5v-7h14v7h-2M7 14h10v6H7z"/></svg>',
+  file:'<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM9 8h6M9 12h6"/></svg>',
+  save:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M5 19h14"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+  finger:'<svg viewBox="0 0 24 24"><path d="M7 11a5 5 0 0110 0v2M9.5 20.5c1-2 1.5-4.5 1.5-7.5a1 1 0 012 0c0 4-.8 6.5-1.8 8.5M5 15.5c.3-1.4.5-2.8.5-4.5a6.5 6.5 0 0113 0c0 3-.3 5.5-1 7.5M15 21c.3-1 .6-2.2.8-3.5"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M9 6h10a2 2 0 012 2v8a2 2 0 01-2 2H9l-6-6zM12 10l4 4M16 10l-4 4"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  go:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'};
+/* choose(заглавие, текст, [{l:'Етикет', k:'g'|'q'|''}]) → индекс на избрания бутон */
+const ASKS=new Set();const closeAsks=()=>{[...ASKS].forEach(f=>f())};
+function choose(t,x,btns){return new Promise(res=>{const d=document.createElement('div');d.className='askbox';const bye=()=>{ASKS.delete(bye);d.remove();res(-1)};ASKS.add(bye);
+  d.innerHTML=`<div class="askc glass" role="alertdialog" aria-label="${esc(t)}"><h3>${esc(t)}</h3><p style="white-space:pre-line">${esc(x)}</p><div class="acts">${btns.map((b,i)=>`<button class="btn ${b.k||''}" data-a="${i}">${esc(b.l)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;ASKS.delete(bye);d.remove();res(+b.dataset.a)})})}
+function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const canShareFile=type=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],type==='text/html'?'a.html':'a.txt',{type})]}))}catch(e){return false}};
+/* изпраща файл през менюто „Сподели“ (Drive, имейл, Viber…); ако не може — сваля го. → 'shared' | 'saved' | 'cancel' */
+async function sendFile(text,name,type,title){
+  if(canShareFile(type)){try{await navigator.share({files:[new File([text],name,{type})],title});return 'shared'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
+  dl(new Blob([text],{type}),name);return 'saved'}
+const longDate=k=>{const p=parse(k);return `${WS[kdate(k).getDay()]}, ${p.d} ${MN[p.m].toLowerCase()} ${p.y}`};
+const numDate=k=>{const p=parse(k);return `${pad(p.d)}.${pad(p.m+1)}.${p.y}`};
+
+/* =====================================================================
+   1. Резервно копие с напомняне
+   ===================================================================== */
+const BKK='wcal_bk';let BKI={t:0,z:0};try{Object.assign(BKI,JSON.parse(localStorage.getItem(BKK)||'{}'))}catch(e){}
+const bkSave=()=>{try{localStorage.setItem(BKK,JSON.stringify(BKI))}catch(e){}};
+const hasData=()=>Object.keys(S.days).length>=3||(S.ledger||[]).length>0||!!(+S.pay.sal)||!!(S.rot&&S.rot.length);
+const agoTxt=t=>{if(!t)return'още няма';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'днес':d===1?'вчера':`преди ${d} дни`};
+/* напомня, ако никога не е правено копие или последното е отпреди месец и оттогава има промени */
+function bkDue(){if(!hasData()||Date.now()<(+BKI.z||0))return false;if(!BKI.t)return true;return Date.now()-BKI.t>30*864e5&&(+S.ts||0)>BKI.t}
+function bkDone(msg){BKI.t=Date.now();BKI.z=0;bkSave();toast(msg);renderNow();renderBk()}
+function bkDownload(){dl(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),`smeni-kopie-${TODAY}.json`);bkDone('Копието е в „Изтегляния“ ✓')}
+async function bkShare(){const r=await sendFile(JSON.stringify(S),`smeni-kopie-${TODAY}.txt`,'text/plain','Смени — резервно копие');
+  if(r==='shared')bkDone('Копието е изпратено ✓');else if(r==='saved')bkDone('Копието е в „Изтегляния“ ✓')}
+async function bkAsk(){const sh=canShareFile('text/plain');
+  const btns=[{l:'Запази файл на телефона'}];if(sh)btns.push({l:'Изпрати към Drive, имейл…',k:'g'});btns.push({l:'По-късно',k:'q'});
+  const i=await choose('Резервно копие',`Данните са само на този телефон. Ако той се счупи, изгуби или изчисти, копието връща всичко за секунди.\n\nПоследно копие: ${agoTxt(BKI.t)}.`,btns);
+  const b=btns[i];if(!b)return;
+  if(b.k==='q'){BKI.z=Date.now()+7*864e5;bkSave();renderNow();toast('Ще ти напомня пак след седмица');return}
+  if(b.k==='g')bkShare();else bkDownload()}
+function renderBk(){const el=$('#bkstat');if(!el)return;const old=BKI.t&&Date.now()-BKI.t>30*864e5;
+  el.innerHTML=`Последно копие: <b style="color:${!BKI.t||old?'#ff9f0a':'var(--ink)'}">${agoTxt(BKI.t)}</b>${BKI.t?' · '+numDate(key(new Date(BKI.t).getFullYear(),new Date(BKI.t).getMonth(),new Date(BKI.t).getDate())):''}. Приложението напомня веднъж месечно, ако има нови промени.`;
+  const sh=canShareFile('text/plain');$('#bshare').hidden=!sh;$('#bfile').style.gridColumn=sh?'':'1 / -1'}
+async function bkRestore(text){let d;try{d=JSON.parse(text);if(!d||!d.types||!d.days)throw 0}catch(e){$('#bmsg').textContent='Това не е валидно копие от „Смени“.';return}
+  const cnt=Object.keys(d.days).length,when=d.ts?numDate(key(new Date(d.ts).getFullYear(),new Date(d.ts).getMonth(),new Date(d.ts).getDate())):'';
+  const i=await choose('Зареди това копие?',`${plural(cnt,'ден','дни')} с промени${when?', последно променено на '+when:''}.\nТекущите данни на телефона ще бъдат заменени. Можеш да върнеш обратно с ↶.`,[{l:'Да, зареди копието'},{l:'Отказ',k:'q'}]);
+  if(i!==0)return;change('Заредено резервно копие',()=>{S=d;migrate()});applySkin();renderAll();$('#bmsg').textContent='Данните са заредени.';$('#btxt').value=''}
+
+/* =====================================================================
+   2. Заключване с PIN и отпечатък
+   PIN-ът не се пази никъде — само негов хеш (PBKDF2). Настройката е извън
+   данните, за да не се пренася с копие/QR и да не се връща с ↶.
+   ===================================================================== */
+const LKK='wcal_lock',PINLEN=4,canLock=!!(window.crypto&&crypto.subtle);
+let LK=null;try{LK=JSON.parse(localStorage.getItem(LKK)||'null')}catch(e){}
+if(LK&&(!LK.hash||!LK.salt))LK=null;
+const lkSave=()=>{try{if(LK)localStorage.setItem(LKK,JSON.stringify(LK));else localStorage.removeItem(LKK)}catch(e){}};
+const b64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pinHash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:120000,hash:'SHA-256'},k,256))}
+let bioOK=false,bioBusy=false,locked=false,hiddenAt=0,pad0=null;
+try{if(canLock&&window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{bioOK=!!v;renderLockSet()}).catch(()=>{})}catch(e){}
+async function bioEnroll(){bioBusy=true;try{
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Смени'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'smeni',displayName:'Смени'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    if(!c||!LK)return false;LK.bio=b64(c.rawId);lkSave();return true}catch(e){return false}finally{setTimeout(()=>{bioBusy=false},900)}}
+async function bioGet(){if(!LK||!LK.bio||bioBusy)return false;bioBusy=true;try{
+    const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(LK.bio),transports:['internal']}],userVerification:'required',timeout:60000}});
+    const d=new Uint8Array(a.response.authenticatorData);return !!(d[32]&4)}catch(e){return false}finally{setTimeout(()=>{bioBusy=false},900)}}
+const waitLeft=()=>LK&&LK.until?Math.max(0,Math.ceil((LK.until-Date.now())/1000)):0;
+/* проверка на PIN с нарастващо изчакване след 5 грешни опита */
+async function tryPin(pin){if(!LK)return{ok:1};if(waitLeft())return{err:''};
+  if(await pinHash(pin,LK.salt)===LK.hash){LK.fails=0;LK.until=0;lkSave();return{ok:1}}
+  LK.fails=(+LK.fails||0)+1;if(LK.fails>=5)LK.until=Date.now()+[30,60,300,900][Math.min(LK.fails-5,3)]*1000;lkSave();
+  return{err:LK.fails>=5?'':LK.fails>=3?`Грешен PIN. Остават ${5-LK.fails} ${5-LK.fails===1?'опит':'опита'} преди изчакване.`:'Грешен PIN. Опитай пак.'}}
+/* клавиатура за PIN. o={title,sub,cancel,bio,forgot,auto,onPin:async pin→{ok,val}|{err}|{next:{title,sub}}} → стойност или null */
+function pinPad(o){return new Promise(res=>{const L=$('#lock');let pin='',busy=false,tick=null;
+  L.className='';L.hidden=false;
+  L.innerHTML=`<div class="lico">${IC.lock}</div><h2></h2><p class="lsub" aria-live="polite"></p><div class="dots">${'<i></i>'.repeat(PINLEN)}</div>
+   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}${o.bio?`<button class="q" data-bio="1" aria-label="Отпечатък или лице">${IC.finger}</button>`:'<button class="nil" tabindex="-1" aria-hidden="true"></button>'}<button data-n="0">0</button><button class="q" data-del="1" aria-label="Изтрий">${IC.back}</button></div>
+   <div class="lfoot">${o.cancel?'<button data-cancel="1">Отказ</button>':''}${o.forgot?'<button data-forgot="1">Забравен PIN?</button>':''}</div>`;
+  const H=L.querySelector('h2'),sub=L.querySelector('.lsub'),dots=L.querySelector('.dots');
+  let title=o.title,subT=o.sub;
+  const paint=()=>{[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<pin.length))};
+  const say=(t,err)=>{sub.textContent=t;sub.classList.toggle('err',!!err)};
+  const setHead=()=>{H.textContent=title;say(subT)};
+  const freeze=()=>{const w=o.guard?waitLeft():0;L.querySelectorAll('.pad [data-n],.pad [data-del]').forEach(b=>b.disabled=w>0);
+    if(w>0){say(`Твърде много грешни опити. Опитай пак след ${Math.floor(w/60)}:${pad(w%60)}.`,1);if(!tick)tick=setInterval(freeze,500)}else if(tick){clearInterval(tick);tick=null;say(subT)}};
+  const done=v=>{if(tick)clearInterval(tick);document.removeEventListener('keydown',onKey,true);L.onclick=null;pad0=null;res(v)};
+  const wrong=msg=>{pin='';paint();buzz([30,40,30]);dots.classList.remove('shake');void dots.offsetWidth;dots.classList.add('shake');if(msg)say(msg,1);freeze()};
+  const submit=async()=>{busy=true;let r;try{r=await o.onPin(pin)}catch(e){r={err:'Нещо се обърка. Опитай пак.'}}busy=false;
+    if(r.ok){done(r.val===undefined?true:r.val);return}
+    if(r.next){pin='';paint();title=r.next.title;subT=r.next.sub;setHead();return}
+    wrong(r.err)};
+  const press=n=>{if(busy||pin.length>=PINLEN||(o.guard&&waitLeft()))return;pin+=n;paint();buzz(6);if(pin.length===PINLEN)setTimeout(submit,120)};
+  const bio=async()=>{if(busy)return;busy=true;const ok=await bioGet();busy=false;if(ok){if(LK){LK.fails=0;LK.until=0;lkSave()}done(true)}};
+  const onKey=e=>{if(L.hidden)return;if(/^\d$/.test(e.key)){e.preventDefault();press(e.key)}else if(e.key==='Backspace'){e.preventDefault();pin=pin.slice(0,-1);paint()}else if(e.key==='Escape'&&o.cancel)done(null);e.stopPropagation()};
+  document.addEventListener('keydown',onKey,true);
+  L.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.dataset.n!=null)press(b.dataset.n);else if(b.dataset.del){if(!busy){pin=pin.slice(0,-1);paint()}}
+    else if(b.dataset.bio)bio();else if(b.dataset.cancel)done(null);else if(b.dataset.forgot)forgotPin()};
+  pad0={done};setHead();paint();freeze();
+  anim(L.querySelector('.lico'),[{transform:'scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.34,1.4,.64,1)'});
+  if(o.bio&&o.auto&&!waitLeft())setTimeout(bio,350)})}
+function hideLock(){const L=$('#lock');if(L.hidden)return;L.innerHTML='';L.hidden=true;L.className=''}
+function showCover(){closeAsks();const L=$('#lock');L.className='cover';L.innerHTML=`<div class="lico">${IC.lock}</div>`;L.hidden=false}
+async function unlock(){if(!LK||locked)return;locked=true;closeAsks();
+  await pinPad({title:'Смени',sub:LK.bio?'Въведи PIN или докосни отпечатъка':'Въведи своя PIN',bio:!!LK.bio,forgot:true,auto:true,guard:true,onPin:tryPin});
+  locked=false;const L=$('#lock'),a=anim(L,[{opacity:1},{opacity:0,transform:'scale(1.04)'}],{duration:260,fill:'forwards'});
+  if(a)a.onfinish=()=>{hideLock();a.cancel()};else hideLock()}
+async function verifyMe(why){if(!LK)return true;const r=await pinPad({title:why,sub:'Въведи текущия PIN',cancel:true,bio:!!LK.bio,guard:true,onPin:tryPin});hideLock();return !!r}
+async function newPin(){let first=null;
+  const r=await pinPad({title:'Нов PIN',sub:`Избери ${PINLEN} цифри, които ще помниш`,cancel:true,onPin:async p=>{
+    if(first==null){if(/^(\d)\1+$/.test(p)||p==='1234'||p==='4321')return{err:'Твърде лесен за отгатване. Избери друг.'};first=p;return{next:{title:'Повтори PIN-а',sub:'Въведи го още веднъж за потвърждение'}}}
+    if(p!==first){first=null;return{next:{title:'Нов PIN',sub:'Двата PIN-а не съвпаднаха. Започни отначало.'}}}
+    return{ok:1,val:p}}});
+  hideLock();return r||null}
+async function setPin(pin){const salt=b64(crypto.getRandomValues(new Uint8Array(16)));const keep=LK||{};LK={salt,hash:await pinHash(pin,salt),after:keep.after==null?60:keep.after,bio:keep.bio,fails:0,until:0};lkSave()}
+async function forgotPin(){
+  const i=await choose('Забравен PIN',`PIN-ът не може да се види или възстанови.${LK&&LK.bio?' Опитай с отпечатъка — след отключване можеш да зададеш нов PIN от Настройки.':''}\n\nЕдинственият друг начин е да изтриеш данните на този телефон и да заредиш резервното си копие.`,[{l:'Назад'},{l:'Изтрий данните на телефона',k:'d'}]);
+  if(i!==1)return;const j=await choose('Сигурен ли си?','Всички смени, отпуски, дневникът и настройките на този телефон ще бъдат изтрити завинаги. Без резервно копие няма връщане.',[{l:'Не, върни ме'},{l:'Да, изтрий всичко',k:'d'}]);
+  if(j!==1)return;try{['wcal','wcal_hist','wcal_lock','wcal_bk','wcal_tips'].forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}location.replace(location.pathname)}
+function renderLockSet(){const el=$('#lockset');if(!el)return;
+  if(!canLock){el.innerHTML='<p class="msg" style="margin-top:-4px">Заключването работи само през защитена връзка (https).</p>';return}
+  if(!LK){el.innerHTML=`<p class="msg" style="margin:-4px 4px 10px">Приложението иска PIN или отпечатък при отваряне, за да не вижда никой друг заплатата и дневника ти.</p><button class="btn g" id="lkon" style="width:100%">Включи заключване</button>`;return}
+  const opt=(v,l)=>`<option value="${v}"${(+LK.after||0)===v?' selected':''}>${l}</option>`;
+  el.innerHTML=`<div class="list" style="margin-top:0">
+    ${bioOK?`<label class="li rowsw"><span class="n">Отпечатък или лице<br><small style="color:var(--mute)">вместо PIN при отключване</small></span><input type="checkbox" id="lkbio"${LK.bio?' checked':''}></label>`:''}
+    <label class="li rowsw"><span class="n">Заключвай</span><select id="lkafter" aria-label="Кога да се заключва">${opt(0,'веднага щом изляза')}${opt(60,'след 1 минута')}${opt(300,'след 5 минути')}${opt(900,'след 15 минути')}</select></label></div>
+   <div class="two"><button class="btn g" id="lkchg">Смени PIN</button><button class="btn d" id="lkoff">Изключи</button></div>
+   <p class="msg">Включено. Ако забравиш PIN-а, данните се връщат само от резервно копие — направи си едно отдолу.</p>`}
+async function lockAction(id,el){
+  if(id==='lkon'){const p=await newPin();if(!p)return;await setPin(p);renderLockSet();
+    if(bioOK){const i=await choose('Отключване с отпечатък?','По-бързо е: докосваш сензора и приложението се отваря. PIN-ът остава като резервен вариант.',[{l:'Да, включи'},{l:'Не сега',k:'q'}]);
+      if(i===0){const ok=await bioEnroll();if(!ok)toast('Отпечатъкът не се включи. Остава само PIN.')}}
+    renderLockSet();toast('Заключването е включено ✓');return}
+  if(id==='lkchg'){if(!await verifyMe('Смяна на PIN'))return;const p=await newPin();if(!p)return;await setPin(p);renderLockSet();toast('PIN-ът е сменен ✓');return}
+  if(id==='lkoff'){if(!await verifyMe('Изключване'))return;LK=null;lkSave();renderLockSet();toast('Заключването е изключено');return}
+  if(id==='lkbio'){if(el.checked){const ok=await bioEnroll();if(!ok){el.checked=false;toast('Не се получи. Провери дали телефонът има зададен отпечатък.')}else toast('Отпечатъкът е включен ✓')}else{delete LK.bio;lkSave();toast('Отпечатъкът е изключен')}return}
+  if(id==='lkafter'){LK.after=+el.value;lkSave();return}}
+document.addEventListener('visibilitychange',()=>{if(!LK||bioBusy)return;
+  if(document.hidden){hiddenAt=Date.now();if(!locked){if(pad0)pad0.done(null);showCover()}}
+  else if(!locked){if(Date.now()-hiddenAt>=(+LK.after||0)*1000)unlock();else hideLock()}});
+
+/* =====================================================================
+   4. Дневник: търсене във всички смени и износ
+   ===================================================================== */
+function diaryDays(q,per){const toks=String(q||'').toLowerCase().split(/\s+/).filter(Boolean),out=[];
+  const pre=per==='m'?`${ui.y}-${pad(ui.m+1)}-`:per==='y'?`${ui.y}-`:'';
+  for(const k of Object.keys(S.days).sort()){if(pre&&!k.startsWith(pre))continue;const o=S.days[k];
+    let E=(o.log||[]).map(e=>({t:e.t,x:e.x})).sort((a,b)=>logSortKey(k,a.t)-logSortKey(k,b.t));
+    if(o.note)E.unshift({t:'',x:o.note,note:1});
+    if(toks.length){const dt=(longDate(k)+' '+numDate(k)+' '+tname(k)).toLowerCase();E=E.filter(e=>toks.every(w=>(e.t+' '+e.x).toLowerCase().includes(w)||dt.includes(w)))}
+    if(E.length)out.push({k,E})}
+  return out}
+function hl(text,toks){text=String(text);if(!toks.length)return esc(text);
+  const re=new RegExp('('+toks.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  return text.split(re).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join('')}
+const perLabel=per=>per==='m'?`${MN[ui.m].toLowerCase()} ${ui.y}`:per==='y'?`${ui.y} г.`:'всички смени';
+const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
+function renderDiary(){const sec=$('#diary');
+  if(!$('#dq')){sec.innerHTML=`<h2>Дневник</h2>
+    <div class="dsearch">${IC.search}<input type="search" id="dq" placeholder="Търси: помпа, авария, 14:30…" autocomplete="off" enterkeyhint="search" aria-label="Търсене в дневника"><button class="x" id="dqx" aria-label="Изчисти" hidden>×</button></div>
+    <div class="seg seg3" id="dper" role="group" aria-label="Период"><button data-dper="all"></button><button data-dper="y"></button><button data-dper="m"></button></div>
+    <div id="dres"></div>`;
+    $('#dq').addEventListener('input',e=>{ui.dq=e.target.value;renderDiaryRes()});
+    $('#dq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()})}
+  if($('#dq').value!==(ui.dq||''))$('#dq').value=ui.dq||'';renderDiaryRes()}
+function renderDiaryRes(){const box=$('#dres');if(!box)return;const per=ui.dper||'all',q=(ui.dq||'').trim(),toks=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const seg=$('#dper'),lab={all:'Всичко',y:String(ui.y),m:MN[ui.m]};seg.style.setProperty('--i',['all','y','m'].indexOf(per));
+  seg.querySelectorAll('button').forEach(b=>{b.textContent=lab[b.dataset.dper];b.classList.toggle('on',b.dataset.dper===per)});
+  $('#dqx').hidden=!q;
+  const D=diaryDays(q,per).reverse(),n=D.reduce((s,d)=>s+d.E.length,0),any=Object.values(S.days).some(o=>(o.log&&o.log.length)||o.note);
+  if(!D.length){box.innerHTML=!any?`<div class="dempty"><b>Дневникът е празен</b>Отвори ден от календара и запиши по часове какво си правил. После тук търсиш във всичко наведнъж.</div><button class="btn" id="dwrite" style="width:100%;margin-top:10px">Запиши нещо за днес</button>`
+      :`<div class="dempty"><b>Няма съвпадения</b>${q?`Нищо не е намерено за „${esc(q)}“ в ${esc(perLabel(per))}.`:`Няма записи за ${esc(perLabel(per))}.`}${per!=='all'?'<br>Опитай с „Всичко“.':''}</div>`;return}
+  box.innerHTML=`<p class="dcount">${plural(n,'запис','записа')} в ${plural(D.length,'смяна','смени')}${q?` за „${esc(q)}“`:''}</p>
+   <div class="acts2" style="margin-top:8px"><button class="btn g" id="dshare">${IC.share}Сподели текст</button><button class="btn g" id="dpdf">${IC.print}PDF / печат</button></div>`+
+   D.map(({k,E})=>{const t=T(eff(k));return `<div class="dday"><button class="dh" data-dopen="${k}" style="${t?'--b:'+t.col:''}" aria-label="Отвори ${esc(longDate(k))}"><i>${t?esc(t.c):'–'}</i><span>${hl(longDate(k),toks)} <small>· ${t?hl(t.n.toLowerCase(),toks):''}</small></span>${IC.go}</button>`+
+     E.map(e=>`<div class="de">${e.note?'<b class="nt">бележка</b>':`<b>${hl(e.t,toks)}</b>`}<span>${hl(e.x,toks)}</span></div>`).join('')+`</div>`}).join('')}
+function diaryTitle(){const per=ui.dper||'all',q=(ui.dq||'').trim();return {per:perLabel(per),q}}
+function diaryText(){const {per,q}=diaryTitle(),D=diaryDays(q,ui.dper||'all');
+  let s=`ДНЕВНИК НА СМЕНИТЕ — ${per}${q?` (търсене: „${q}“)`:''}\n${S.name?S.name+' · ':''}см.${'АБВГ'[curTeam()]}\n`;
+  D.forEach(({k,E})=>{const t=T(eff(k));s+=`\n${longDate(k)} · ${t?t.n:'—'}${t&&t.from&&t.k==='work'?` (${t.from}–${t.to})`:''}\n`;E.forEach(e=>{s+=`  ${e.note?'бележка':e.t}  ${String(e.x).replace(/\n/g,'\n         ')}\n`})});
+  return s}
+async function diaryShare(){const text=diaryText();
+  if(navigator.share){try{await navigator.share({title:'Дневник на смените',text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('Дневникът е копиран — постави го където искаш')}catch(e){dl(new Blob([text],{type:'text/plain'}),`smeni-dnevnik-${TODAY}.txt`);toast('Свален е като текстов файл')}}
+function openTodayLog(){const yk=kadd(TODAY,-1),yt=T(eff(yk)),h=new Date().getHours();const k=(yt&&yt.to&&yt.from&&yt.to<=yt.from&&h<+yt.to.slice(0,2))?yk:TODAY;
+  openDay(k);setTimeout(()=>{$('#slog').scrollIntoView({block:'center'});$('#logx').focus()},450)}
+
+/* =====================================================================
+   5. Документ за печат: месечен отчет и дневник (А4)
+   ===================================================================== */
+const DOCCSS=`.docpage{background:#fff;color:#14161a;font:12.5px/1.38 -apple-system,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;padding:36px 40px 30px;min-height:1123px;-webkit-print-color-adjust:exact;print-color-adjust:exact;letter-spacing:0}
+.docpage *{box-sizing:border-box}
+.docpage .dhd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #14161a;padding-bottom:8px}
+.docpage h1{font-size:24px;line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:800}
+.docpage .per{font-size:22px;font-weight:300;white-space:nowrap;line-height:1.1}
+.docpage .dmeta{display:flex;flex-wrap:wrap;gap:3px 20px;margin:8px 0 14px;color:#5b6068;font-size:12px}.docpage .dmeta b{color:#14161a;font-weight:600}
+.docpage .dk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.docpage .dk div{border:1px solid #d3d6dc;border-radius:9px;padding:7px 11px 8px}
+.docpage .dk span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#6a6f78;font-weight:600}
+.docpage .dk b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.docpage .dk small{font-size:11.5px;color:#6a6f78;font-weight:500;margin-left:3px}
+.docpage .dk .hl{background:#14161a;border-color:#14161a;color:#fff}.docpage .dk .hl span,.docpage .dk .hl small{color:#c3c8cf}
+.docpage .dcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.docpage .kv2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.docpage table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.docpage th{font-size:9.5px;text-transform:uppercase;letter-spacing:.02em;color:#6a6f78;text-align:left;padding:3px 4px 4px;border-bottom:1.5px solid #14161a;font-weight:700;white-space:nowrap}
+.docpage td{padding:3px 4px;border-bottom:1px solid #e4e6ea;white-space:nowrap;height:22.5px}
+.docpage td:last-child,.docpage th:last-child{padding-right:2px}.docpage td:first-child,.docpage th:first-child{padding-left:2px}
+.docpage td.r,.docpage th.r{text-align:right}
+.docpage td.d{font-weight:700;width:1%}.docpage td.w{color:#6a6f78;width:1%;padding-left:0}
+.docpage tr.we td{background:#f2f3f5}.docpage tr.hol td{background:#fdefeb}
+.docpage tr.sum td{border-bottom:0;border-top:1.5px solid #14161a;font-weight:700}
+.docpage .cd{display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;border-radius:4.5px;font-size:10.5px;font-weight:800;margin-right:6px;vertical-align:middle}
+.docpage .st{color:#e5604b;font-weight:800;margin-left:2px}.docpage .mu{color:#9aa0a8}
+.docpage h2{break-after:avoid;page-break-after:avoid;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:#14161a;margin:16px 0 5px;padding-bottom:3px;border-bottom:1.5px solid #14161a;font-weight:800}
+.docpage .kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #e4e6ea}.docpage .kv b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.docpage .kv.t{border-bottom:0;border-top:1.5px solid #14161a;font-weight:700;font-size:13.5px}.docpage .kv.t b{font-weight:800}
+.docpage ul{margin:0;padding:0;list-style:none}.docpage li{padding:3px 0;border-bottom:1px solid #e4e6ea}.docpage li b{font-weight:700;font-variant-numeric:tabular-nums}
+.docpage .none{color:#9aa0a8;padding:3px 0}
+.docpage .dg{break-inside:avoid;page-break-inside:avoid;margin-top:10px}.docpage .dg h2{margin-top:14px}
+.docpage .dg h3{font-size:12.5px;margin:0 0 2px;font-weight:700}.docpage .dg h3 small{font-weight:400;color:#6a6f78}
+.docpage .le{display:flex;gap:10px;padding:2.5px 0;border-bottom:1px solid #eceef1}.docpage .le b{flex:none;width:52px;font-variant-numeric:tabular-nums;font-weight:700}.docpage .le b.nt{font-weight:500;color:#6a6f78;font-size:11px}
+.docpage .le span{white-space:pre-wrap;word-break:break-word}
+.docpage .dft{margin-top:18px;padding-top:7px;border-top:1px solid #d3d6dc;color:#8a9099;font-size:10px;line-height:1.45}
+.docpage .sig{display:flex;gap:40px;margin-top:26px;font-size:11px;color:#5b6068}.docpage .sig div{flex:1;border-top:1px solid #14161a;padding-top:4px}`;
+let docS=null;
+const tint=col=>{const n=parseInt(String(col||'#8e8e93').slice(1),16),m=x=>Math.round(x+(255-x)*.68);return `rgb(${m(n>>16&255)},${m(n>>8&255)},${m(n&255)})`};
+const f1d=v=>fmt(Math.round(v*10)/10),f2d=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+function docHead(title,per){const meta=[];if(S.name)meta.push(`<b>${esc(S.name)}</b>`);meta.push(`Екип <b>см.${'АБВГ'[curTeam()]}</b>`);
+  return `<div class="dhd"><h1>${esc(title)}</h1><div class="per">${esc(per)}</div></div><div class="dmeta">${meta.map(x=>`<span>${x}</span>`).join('')}`}
+function repHTML(y,m,o){const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key(y,m,n),A=sumRange(k0,k1),H=hol(y),diff=A.wh+A.wn-A.norm;
+  const row=d=>{const k=key(y,m,d),r=dayCalc(k),t=T(r.c),dt=kdate(k),w=dt.getDay(),od=S.days[k]||{},chg=od.t&&od.t!==base(k);
+    const h=r.wh-r.ot;return `<tr class="${H[k]?'hol':w===0||w===6?'we':''}"><td class="d r">${d}</td><td class="w">${WS[w]}</td><td>${t?`<span class="cd" style="background:${tint(t.col)}">${esc(t.c)}</span>${esc(t.n)}`:'<span class="mu">—</span>'}${chg?'<span class="st">*</span>':''}${H[k]?'<span class="st">★</span>':''}</td><td>${t&&t.k==='work'&&t.from?`${t.from}–${t.to}`:''}</td><td class="r">${h?f1d(h):''}</td><td class="r">${r.nightH?f1d(r.nightH):''}</td><td class="r">${r.ot?'+'+f1d(r.ot):''}</td></tr>`};
+  const half=Math.ceil(n/2),th=`<tr><th class="r">Ден</th><th></th><th>Смяна</th><th>От–до</th><th class="r">Часа</th><th class="r">Нощни</th><th class="r">Изв.</th></tr>`;
+  const tbl=(a,b)=>`<table>${th}${Array.from({length:b-a+1},(_,i)=>row(a+i)).join('')}</table>`;
+  /* бележки: промени спрямо графика, празници, извънредни, лични бележки */
+  const notes=[];for(let d=1;d<=n;d++){const k=key(y,m,d),od=S.days[k]||{},bt=T(base(k)),t=T(eff(k)),bits=[];
+    if(od.t&&od.t!==base(k))bits.push(`${t?esc(t.n):esc(od.t)} вместо ${bt?esc(bt.n).toLowerCase():'—'} по график`);
+    if(H[k])bits.push(`<span class="st" style="margin:0">★</span> ${esc(H[k])}${t&&t.k==='work'?' — работа на празник':''}`);
+    if(od.ot)bits.push(`извънредни +${f1d(+od.ot)} ч`);if(od.note)bits.push(`„${esc(od.note)}“`);
+    if(bits.length)notes.push(`<li><b>${pad(d)}.${pad(m+1)}</b> — ${bits.join(' · ')}</li>`)}
+  const kv=(a,b,c)=>`<div class="kv${c?' '+c:''}"><span>${a}</span><b>${b}</b></div>`;
+  const ed=endDiff(k0),vl=ed.vacLeft;
+  let sum=S.types.filter(t=>A.cnt[t.c]).map(t=>kv(`<span class="cd" style="background:${tint(t.col)}">${esc(t.c)}</span>${esc(t.n)}`,plural(A.cnt[t.c],'ден','дни'))).join('');
+  sum+=kv('Нощен труд (22:00–06:00)',`${f1d(A.nightH)} ч`)+kv(`Приравняване на нощните (×${String(S.nf).replace('.',',')})`,`+${fmt(Math.ceil(A.wn*10-1e-9)/10)} ч`)+kv('Извънредни часове',`${A.ot?'+'+f1d(A.ot):'0'} ч`)+kv('Смени на празник',`${A.hw}${A.holH?` (${f1d(A.holH)} ч)`:''}`);
+  if(A.leave)sum+=kv('Платен отпуск',`${plural(A.leave,'ден','дни')} (${f1d(A.vacH)} ч)`);if(A.sickH)sum+=kv('Болничен',`${f1d(A.sickH)} ч`);
+  sum+=kv(`Остатък отпуск за ${y}`,plural(vl,'ден','дни'));
+  if(ed.per)sum+=kv(`Сумирано ${esc(ed.per.lbl)}`,`${ed.per.v>0?'+':''}${f1d(ed.per.v)} ч`);
+  sum+=kv('Разлика спрямо нормата',`${diff>0?'+':''}${f1d(diff)} ч`,'t');
+  let extra='',payB='';
+  if(o.pay&&(+S.pay.sal||+S.pay.rate)){const P=S.pay,cur=esc(P.cur||'€'),c=payCalc(y,m),pr=(a,h,v)=>v?kv(`${a}${h!=null?` <span class="mu">(${fmt(Math.round(h*100)/100)} ч)</span>`:''}`,`${f2d(v)} ${cur}`):'';
+    const pd=(S.paid||{})[`${y}-${pad(m+1)}`]||{};
+    payB=`<div class="dg"><h2>Очаквано възнаграждение (ориентировъчно)</h2>${pr('Индивидуална заплата',c.regH,c.base)}${pr(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,c.sen)}${pr('Нощен труд',c.a.nightH,c.night)}${pr('Извънреден труд над нормата',c.overH,c.over)}${pr(`Работа на празник (${fmt(+P.hol||0)}% отгоре)`,c.a.holH,c.hol)}${pr('Редовен отпуск',c.a.vacH,c.vac)}${pr('Други добавки',c.regH,c.extra)}${kv('Бруто',`${f2d(c.gross)} ${cur}`,'t')}${kv('Нето (приблизително)',`≈ ${f2d(c.net)} ${cur}`)}${pd.gross?kv('Бруто по фиш',`${f2d(pd.gross)} ${cur}`):''}${pd.net?kv('Получено нето по фиш',`${f2d(pd.net)} ${cur}`):''}</div>`}
+  if(o.log){const D=diaryDays('','').filter(x=>x.k>=k0&&x.k<=k1);extra+=`<h2>Дневник на смените</h2>`+(D.length?D.map(logGroup).join(''):'<div class="none">Няма записи за този месец.</div>')}
+  return `<div class="docpage">${docHead('Работен график и часове',`${MN[m].toLowerCase()} ${y}`)}<span>Ротация <b>${esc(rotFor(k1).pattern)}</b></span><span>Норма <b>${fmt(+S.norm||0)} ч × делничните дни</b></span></div>
+  <div class="dk"><div><span>Норма</span><b>${f1d(A.norm)}</b><small>ч</small></div><div><span>По график</span><b>${f1d(A.sh)}</b><small>${A.sn?'+'+fmt(Math.round(A.sn)):''} ч</small></div><div><span>Отработени</span><b>${f1d(A.wh)}</b><small>${A.wn?'+'+fmt(Math.ceil(A.wn*10-1e-9)/10):''} ч</small></div><div class="hl"><span>${diff<0?'Под нормата':'Над нормата'}</span><b>${diff>0?'+':''}${f1d(diff)}</b><small>ч</small></div></div>
+  <div class="dcols">${tbl(1,half)}${tbl(half+1,n)}</div>
+  <div class="dcols"><div><h2>Обобщение</h2>${sum}</div><div><h2>Бележки по дни</h2>${notes.length?`<ul>${notes.join('')}</ul>`:'<div class="none">Месецът е изцяло по график, без празници и промени.</div>'}${payB}</div></div>
+  ${extra}
+  <div class="dft">„Часа“ са часовете, които се броят за деня; „+“ в обобщението са нощните часове, приравнени към дневни. <span class="st" style="margin:0">*</span> промяна спрямо графика · <span class="st" style="margin:0">★</span> официален празник · сивите редове са събота и неделя.<br>Изготвено на ${numDate(TODAY)} с приложението „Смени“. Сметките са за лична сверка и не заменят документите от работодателя.</div></div>`}
+function logGroup({k,E}){const t=T(eff(k));return `<div class="dg"><h3>${esc(longDate(k))} <small>· ${t?esc(t.n):'—'}${t&&t.from&&t.k==='work'?` ${t.from}–${t.to}`:''}</small></h3>${E.map(e=>`<div class="le">${e.note?'<b class="nt">бележка</b>':`<b>${esc(e.t)}</b>`}<span>${esc(e.x)}</span></div>`).join('')}</div>`}
+function diaryHTML(){const {per,q}=diaryTitle(),D=diaryDays(q,ui.dper||'all'),n=D.reduce((s,d)=>s+d.E.length,0);
+  return `<div class="docpage">${docHead('Дневник на смените',per)}<span><b>${plural(n,'запис','записа')}</b> в ${plural(D.length,'смяна','смени')}</span>${q?`<span>Търсене: <b>„${esc(q)}“</b></span>`:''}</div>
+  ${D.map(logGroup).join('')||'<div class="none">Няма записи.</div>'}
+  <div class="dft">Изготвено на ${numDate(TODAY)} с приложението „Смени“.</div></div>`}
+function openDoc(kind){if(!$('#doccss')){const st=document.createElement('style');st.id='doccss';st.textContent=DOCCSS;document.head.appendChild(st)}
+  docS={kind,y:ui.y,m:ui.m,pay:false,log:false};const D=$('#doc');D.hidden=false;renderDoc();
+  anim(D,[{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:340})}
+function renderDoc(){if(!docS)return;const rep=docS.kind==='rep';
+  $('#dtitle').textContent=rep?`${MN[docS.m]} ${docS.y}`:'Дневник за печат';$('#dprev').style.visibility=$('#dnext').style.visibility=rep?'':'hidden';
+  const nm=$('#dname');if(nm.value!==(S.name||''))nm.value=S.name||'';
+  $('#dtpay').hidden=!rep||!(+S.pay.sal||+S.pay.rate);$('#dtlog').hidden=!rep;$('#dtpay').classList.toggle('on',docS.pay);$('#dtlog').classList.toggle('on',docS.log);
+  $('#dtpay').setAttribute('aria-pressed',docS.pay);$('#dtlog').setAttribute('aria-pressed',docS.log);
+  const pg=$('#docpage');pg.innerHTML=rep?repHTML(docS.y,docS.m,docS):diaryHTML();fitDoc()}
+function fitDoc(){const pg=$('#docpage');if(!pg||!docS)return;pg.style.zoom=Math.min(1,($('#doc .dscroll').clientWidth-16)/794)}
+function closeDoc(){const D=$('#doc');if(D.hidden)return;docS=null;const a=anim(D,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(30px)'}],{duration:220,fill:'forwards'});
+  const fin=()=>{D.hidden=true;$('#docpage').innerHTML=''};if(a)a.onfinish=()=>{fin();a.cancel()};else fin()}
+const docName=()=>docS.kind==='rep'?`Smeni-otchet-${docS.y}-${pad(docS.m+1)}`:`Smeni-dnevnik-${TODAY}`;
+function docPrint(){if(!window.print){toast('Печатът не е достъпен тук — ползвай „Файл“');return}
+  const old=document.title;document.title=docName();const back=()=>{document.title=old;removeEventListener('afterprint',back)};addEventListener('afterprint',back);setTimeout(back,60000);
+  try{window.print()}catch(e){back();toast('Печатът не се отвори — ползвай „Файл“')}}
+async function docFile(){const html=`<!DOCTYPE html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${docName()}</title><style>@page{size:A4;margin:11mm 12mm}body{margin:0;background:#e9eaee}.docpage{max-width:794px;margin:0 auto}@media print{body{background:#fff}.docpage{max-width:none;padding:0!important;min-height:0!important}}${DOCCSS}</style></head><body>${$('#docpage').innerHTML}</body></html>`;
+  const r=await sendFile(html,docName()+'.html','text/html',docS.kind==='rep'?'Месечен отчет':'Дневник на смените');if(r==='saved')toast('Файлът е в „Изтегляния“ ✓')}
+
+/* =====================================================================
+   6. Преки пътища от иконата (?go=…) и първо стартиране
+   ===================================================================== */
+function handleGo(){let g=null;try{g=new URLSearchParams(location.search).get('go')}catch(e){}if(!g)return false;
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(g==='log'){showPanel(null);openTodayLog()}else if(g==='report'){showPanel(null);openDoc('rep')}else if(g==='diary'||TABS.includes(g))showPanel(g);else return false;return true}
+async function boot(){let went=false;
+  if(LK&&canLock){$('#lock').hidden=false;await unlock()}
+  await checkImport();went=handleGo();
+  try{if(!went&&!localStorage.getItem('wcal_tips'))setTimeout(startTips,900)}catch(e){}}
 
 /* ---------- day sheet ---------- */
 let cur=null;
@@ -957,7 +1366,23 @@ document.addEventListener('click',e=>{
   if(el.id==='undo'||el.id==='ubtn'){doUndo();return}
   if(el.id==='logadd'){addLog();return}
   if(el.dataset.ldel!=null){const k=cur,i=+el.dataset.ldel;change(`Дневник ${short(k)}: изтрит запис`,()=>{const o=day(k);o.log.splice(i,1);tidy(k)});renderLog();renderGrid();return}
-  if(el.id==='logtoday'){const tt=T(eff(TODAY)),yk=kadd(TODAY,-1),yt=T(eff(yk)),h=new Date().getHours();const k=(yt&&yt.to&&yt.to<=yt.from&&h<+yt.to.slice(0,2))?yk:TODAY;openDay(k);setTimeout(()=>{$('#slog').scrollIntoView({block:'center'});$('#logx').focus()},450);return}
+  if(el.id==='logtoday'){openTodayLog();return}
+  if(el.id==='bkchip'){bkAsk();return}
+  if(el.id==='bshare'){bkShare();return}
+  if(el.id==='lkon'||el.id==='lkchg'||el.id==='lkoff'){lockAction(el.id,el);return}
+  if(el.id==='repbtn'){openDoc('rep');return}
+  if(el.id==='dclose'){closeDoc();return}
+  if(el.id==='dprev'||el.id==='dnext'){if(!docS)return;docS.m+=el.id==='dnext'?1:-1;if(docS.m<0){docS.m=11;docS.y--}if(docS.m>11){docS.m=0;docS.y++}renderDoc();$('#doc .dscroll').scrollTop=0;return}
+  if(el.id==='dtpay'||el.id==='dtlog'){if(!docS)return;const f=el.id==='dtpay'?'pay':'log';docS[f]=!docS[f];renderDoc();return}
+  if(el.id==='dprint'){docPrint();return}
+  if(el.id==='dfile'){docFile();return}
+  if(el.id==='dshare'){diaryShare();return}
+  if(el.id==='dpdf'){openDoc('diary');return}
+  if(el.id==='dqx'){ui.dq='';$('#dq').value='';renderDiaryRes();$('#dq').focus();return}
+  if(el.id==='dwrite'){showPanel(null);openTodayLog();return}
+  if(el.dataset.dper){ui.dper=el.dataset.dper;renderDiaryRes();return}
+  if(el.dataset.dopen){openDay(el.dataset.dopen);return}
+  if(el.id==='logall'){closeDay();setTimeout(()=>showPanel('diary'),300);return}
   if(el.id==='rbtn'){if(REDO.length)doRedo();else toast('Няма какво да се повтори');return}
   if(el.id==='planvac'){startPlan();return}
   if(el.dataset.best!=null){const x=bestVac(6,150)[+el.dataset.best];if(!x)return;leaveChange(`Отпуск ${short(x.k0)}${x.k1!==x.k0?' – '+short(x.k1):''} · ${x.n} ${unitW(vacT(),x.n)}`,x.plan);const p=parse(x.k0);ui.y=p.y;ui.m=p.m;showPanel(null);renderAll();return}
@@ -1016,12 +1441,15 @@ document.addEventListener('click',e=>{
   if(el.id==='nadd'){const c=$('#ncode').value.trim().toUpperCase(),n=$('#nname').value.trim();
     if(!c||!n){$('#tmsg').textContent='Нужни са буква и име.';return}if(T(c)){$('#tmsg').textContent='Буквата „'+c+'“ вече е заета.';return}
     S.types.push({c,n,k:$('#nkind').value,h:parseFloat($('#nh').value)||0,nh:parseFloat($('#nnh').value)||0,col:$('#ncol').value});save();$('#ncode').value=$('#nname').value=$('#nh').value=$('#nnh').value='';$('#tmsg').textContent='Добавена.';renderAll();return}
-  if(el.id==='bfile'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='smeni-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#bmsg').textContent='Файлът е свален в Изтегляния.';return}
-  if(el.id==='bcopy'){const s=JSON.stringify(S);navigator.clipboard.writeText(s).then(()=>{$('#bmsg').textContent='Копирано. Запиши го някъде, напр. в бележка.'},()=>{$('#btxt').value=s;$('#btxt').select();$('#bmsg').textContent='Копирай текста от полето ръчно.'});return}
-  if(el.id==='brest'){try{const d=JSON.parse($('#btxt').value);if(!d.types||!d.days)throw 0;S=d;save();renderAll();$('#bmsg').textContent='Данните са възстановени.'}catch(x){$('#bmsg').textContent='Текстът не е валидно копие.'}return}
+  if(el.id==='bfile'){bkDownload();return}
+  if(el.id==='bcopy'){const t=JSON.stringify(S);navigator.clipboard.writeText(t).then(()=>{$('#bmsg').textContent='Копирано. Запиши го някъде, напр. в бележка или имейл до себе си.'},()=>{$('#btxt').value=t;$('#btxt').select();$('#bmsg').textContent='Копирай текста от полето ръчно.'});return}
+  if(el.id==='brest'){bkRestore($('#btxt').value);return}
 });
 $('#scrim').addEventListener('click',()=>closeDay());
-$('#bload').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.types||!d.days)throw 0;S=d;migrate();save();renderAll();$('#bmsg').textContent='Данните са заредени от файла.'}catch(x){$('#bmsg').textContent='Файлът не е валидно копие.'}e.target.value=''});
+$('#bload').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let t='';try{t=await f.text()}catch(x){}e.target.value='';bkRestore(t)});
+$('#dname').addEventListener('input',e=>{S.name=e.target.value.trim();if(docS){$('#docpage').innerHTML=docS.kind==='rep'?repHTML(docS.y,docS.m,docS):diaryHTML()}});
+$('#dname').addEventListener('change',()=>{if(!S.name)delete S.name;save()});
+addEventListener('resize',fitDoc);
 const fsIcon=()=>{$('#fsi').setAttribute('d',document.fullscreenElement?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};
 $('#fs').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){setSt('Цял екран не е позволен тук');setTimeout(stIdle,3000)}});
 document.addEventListener('fullscreenchange',fsIcon);
@@ -1038,6 +1466,7 @@ $('#snote').addEventListener('input',e=>{const o=day(cur),v=e.target.value.trim(
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='va'||t.id==='vc'){const y=t.dataset.y,v=S.vac[y]||(S.vac[y]={a:20,c:0});v[t.id==='va'?'a':'c']=parseFloat(t.value)||0;save();renderVac();return}
   if(t.id==='snorm'||t.id==='snf'){S[t.id==='snorm'?'norm':'nf']=parseFloat(String(t.value).replace(',','.'))||0;save();renderMonth();return}
+  if(t.id==='lkbio'||t.id==='lkafter'){lockAction(t.id,t);return}
   if(t.id==='cst'){S.compStart=parseFloat(t.value)||0;save();renderComp();return}
   if(t.id==='afs'){S.autoFS=t.checked;$('#fs').hidden=t.checked||!document.fullscreenEnabled;save();if(!t.checked&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});return}
   if(t.id==='bubl'){change(t.checked?'Цветни полета: включени':'Цветни полета: изключени',()=>{S.bubbles=t.checked});renderGrid();return}
@@ -1048,7 +1477,7 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 $('#pat').addEventListener('input',()=>{const p=$('#pat').value.split(/[,\s]+/).filter(Boolean);$('#pprev').innerHTML=p.length?Array.from({length:14},(_,i)=>{const t=T(p[i%p.length]);return `<span style="${sty(t)}">${esc(p[i%p.length])}</span>`}).join(''):''});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.open)closeDay()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(docS)closeDoc();else if(ui.open)closeDay()});
 
 const TABS=['brush','month','vac','comp','settings'];let panelAnim=null;
 function countUp(root){if(RM)return;root.querySelectorAll('.tile b,.ring b,.big').forEach(b=>{const n=b.firstChild;if(!n||n.nodeType!==3)return;const txt=n.textContent,m=txt.match(/^([+-]?)(\d+(?:,\d+)?)(.*)$/s);if(!m)return;const to=parseFloat(m[2].replace(',','.')),dec=m[2].includes(',');const t0=performance.now();
@@ -1058,7 +1487,7 @@ function revealPanel(id){const sec=document.getElementById(id);if(!sec)return;
   countUp(sec);const r=sec.querySelector('.ring .pr');if(r&&!RM){const C=r.getAttribute('stroke-dasharray'),to=r.getAttribute('stroke-dashoffset');r.animate([{strokeDashoffset:C},{strokeDashoffset:to}],{duration:900,delay:120,easing:EO,fill:'backwards'})}}
 function showPanel(p){const prev=ui.panel,P=$('#panel'),tabs=$('.tabs');ui.panel=p;const id=p==='brush'?'p-brush':p;
   document.body.classList.toggle('brushing',p==='brush');if(p==='brush')requestAnimationFrame(()=>document.body.style.setProperty('--pb',P.offsetHeight+'px'));
-  tabs.style.setProperty('--i',Math.max(0,TABS.indexOf(p)));tabs.style.setProperty('--o',p?1:0);tabs.style.setProperty('--s',p?1:.6);
+  tabs.style.setProperty('--i',Math.max(0,TABS.indexOf(p)));{const tb=p&&TABS.includes(p);tabs.style.setProperty('--o',tb?1:0);tabs.style.setProperty('--s',tb?1:.6)}if(p==='diary')renderDiary();
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===p));
   if(panelAnim){panelAnim.cancel();panelAnim=null}
   if(!p){if(ui.brush){ui.brush=null;renderBrush()}keepUI();
@@ -1117,8 +1546,7 @@ document.addEventListener('click',e=>{if(swallow&&Date.now()-swallow<800){swallo
  cal.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=null},{passive:true});
  cal.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(lock==null&&(Math.abs(dx)>8||Math.abs(dy)>8))lock=Math.abs(dx)>Math.abs(dy);if(lock&&!RM){g.style.transform=`translateX(${dx*.35}px)`;g.style.opacity=String(1-Math.min(.4,Math.abs(dx)/600))}},{passive:true});
  cal.addEventListener('touchend',()=>{if(x0==null)return;g.style.transform='';g.style.opacity='';if(lock&&Math.abs(dx)>60)goMonth(dx<0?1:-1);x0=null;lock=null},{passive:true});}
-renderAll();showPanel(ui.panel||null);checkImport();
-try{if(!localStorage.getItem('wcal_tips'))setTimeout(startTips,900)}catch(e){}
+renderAll();showPanel(ui.panel||null);boot();
 connect();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{})}).catch(()=>{});
   let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded||ui.open||importing)return;reloaded=true;keepUI();location.reload()});}
