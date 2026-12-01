@@ -431,6 +431,16 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 .yb small{font-size:10px;color:var(--mute);margin-top:3px}.yb em{font-style:normal;font-size:9px;font-weight:700;color:var(--coral);min-height:12px}
 .yb.cur small{color:var(--coral);font-weight:800}
 [data-go].li{cursor:pointer}
+
+/* ---- diary, warnings, QR, ask ---- */
+#slog{margin-top:8px;padding:12px}#slog h3{font-size:15px;margin-bottom:8px}
+.li.log{align-items:flex-start;padding:8px 0;min-height:0}.li.log b{font-variant-numeric:tabular-nums;min-width:46px;color:var(--coral)}.li.log .n{white-space:pre-wrap;word-break:break-word}
+.logadd{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:6px;margin-top:8px}.logadd .btn{padding:0;font-size:22px;min-height:44px}
+.nowbar .warn{border-color:rgba(255,159,10,.6)!important}.nowbar .warn b{background:rgba(255,159,10,.25)!important;color:#ff9f0a!important}
+.qr{background:#fff;border-radius:16px;padding:10px;margin-top:10px;max-width:320px}.qr svg{display:block;width:100%;height:auto}
+.askbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
+.askc{max-width:380px;width:100%;padding:18px;border-radius:24px;background:light-dark(#fff,#2c2c2e)!important}.askc h3{margin:0 0 6px}.askc p{margin:0;color:var(--mute);font-size:14px}
+:root[data-skin=grey] .askc{background:#3a3a3d!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.c,#sheet,.ring .pr{transition:none;animation:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7a6f5"/><stop offset=".5" stop-color="#f59a86"/><stop offset="1" stop-color="#8fdcb2"/></linearGradient></defs></svg>
@@ -466,8 +476,12 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <p class="sub">Ротация</p>
 <label for="pat">Смени по ред, разделени със запетая</label>
 <input id="pat" autocomplete="off">
-<div class="two"><div><label for="pst">Първи ден на ротацията</label><input type="date" id="pst"></div><div style="align-self:end"><button class="btn" id="psave" style="width:100%">Запази</button></div></div>
+<div class="two"><div><label for="pst">Първи ден на ротацията</label><input type="date" id="pst"></div><div style="align-self:end"><button class="btn g" id="psave" style="width:100%;font-size:14px">За целия календар</button></div></div>
 <div class="prev" id="pprev"></div>
+<div class="card2" style="margin-top:12px"><h3>Нов график от дата</h3><p class="note2" style="margin:-4px 0 8px">Миналите месеци остават със стария график, часовете назад не се променят.</p>
+<div class="two" style="margin-top:0"><div><label for="rfrom">Важи от</label><input type="date" id="rfrom"></div><div><label for="rteam">Екип</label><select id="rteam"><option value="0">см.А</option><option value="1">см.Б</option><option value="2">см.В</option><option value="3">см.Г</option></select></div></div>
+<button class="btn" id="psavefrom" style="width:100%;margin-top:10px">Запази новия график от датата</button>
+<div id="rotlist"></div></div>
 <p class="msg" id="pmsg"></p>
 <p class="sub">Видове смени</p>
 <p class="msg" style="margin-top:-4px">Ред 1: цвят, буква, име, часове. Ред 2: вид, нощни часове (22:00–06:00). Ред 3: от кой до кой час.</p>
@@ -495,6 +509,10 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <div class="two" style="margin-top:0"><div><label for="icsm">Период</label><select id="icsm"><option value="3">3 месеца</option><option value="6" selected>6 месеца</option><option value="12">12 месеца</option></select></div><div><label for="icsr">Напомняне</label><select id="icsr"><option value="eve">Вечерта преди (21:00)</option><option value="120">2 ч преди</option><option value="60">1 ч преди</option><option value="0">Без</option></select></div></div>
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
+<p class="sub">Прехвърляне на друг телефон</p>
+<button class="btn" id="qrbtn" style="width:100%">Покажи QR код</button>
+<div id="qrbox"></div>
+<p class="msg">Сканирай кода с камерата на новия телефон и отвори връзката в Chrome. Данните отиват директно, без интернет сървър.</p>
 <p class="sub">Резервно копие</p>
 <p class="msg" style="margin-top:-4px">Данните се пазят само на този телефон. Свали си копие от време на време и преди смяна на телефона.</p>
 <div class="two" style="margin-top:0"><button class="btn" id="bfile">Свали файл</button><label class="btn g" style="display:grid;place-items:center;margin:0;color:var(--ink);font-size:16px">Зареди файл<input type="file" id="bload" accept=".json,application/json" hidden></label></div>
@@ -516,6 +534,8 @@ body.planning .app{padding-bottom:calc(88px + var(--pb,0px) + env(safe-area-inse
 <p id="sdate"></p><div id="shol"></div>
 <div id="stypes"></div>
 <div id="sbase"></div>
+<div id="slog" class="card2"><h3>Дневник на смяната</h3><div id="loglist"></div>
+<div class="logadd"><input type="time" id="logt" aria-label="Час"><input id="logx" placeholder="Какво се случи…" enterkeyhint="done"><button class="btn" id="logadd" aria-label="Добави">+</button></div></div>
 <div id="smulti" class="card2" hidden><h3 id="smt">Отпуск за няколко смени</h3>
 <div style="display:flex;align-items:center;gap:10px"><button class="rb" id="mminus" aria-label="По-малко">−</button><input type="number" id="mn" min="1" max="60" value="1" inputmode="numeric" style="width:70px;text-align:center;font-weight:800;font-size:20px"><button class="rb" id="mplus" aria-label="Повече">+</button><span id="mlbl" style="font-size:14px;color:var(--mute)">смени от тази дата</span></div>
 <div id="mprev" style="margin-top:10px"></div>
@@ -577,14 +597,18 @@ function hol(y){
   return HC[y]=h;
 }
 const T=c=>S.types.find(t=>t.c===c);
-const pat=()=>String(S.pattern||'').split(/[,\s]+/).map(s=>s.trim()).filter(Boolean);
-function baseT(k,team){const p=pat();if(!p.length||!S.start)return null;const i=dnum(k)-dnum(S.start)-(+team||0);return p[((i%p.length)+p.length)%p.length]}
-function base(k){return baseT(k,S.team)}
+const pats=x=>String(x||'').split(/[,\s]+/).map(s=>s.trim()).filter(Boolean);
+const pat=()=>pats(rotFor(TODAY).pattern);
+/* графикът може да се сменя от дата нататък: S.rot = [{from,pattern,start,team}] */
+function rotFor(k){let r={pattern:S.pattern,start:S.start,team:S.team,base:1};for(const x of (S.rot||[]))if(x.from<=k&&(!r.from||x.from>=r.from))r=x;return r}
+function baseT(k,team){const r=rotFor(k),p=pats(r.pattern);if(!p.length||!r.start)return null;const i=dnum(k)-dnum(r.start)-(+(team==null?r.team:team)||0);return p[((i%p.length)+p.length)%p.length]}
+function base(k){return baseT(k,null)}
+const curTeam=()=>+rotFor(TODAY).team||0;
 const eff=k=>(S.days[k]&&S.days[k].t)||base(k);
 function txt(hex){const n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#17191d':'#ffffff'}
 const sty=t=>t?`--b:${t.col};--f:${txt(t.col)}`:'';
 function day(k){return S.days[k]||(S.days[k]={})}
-function tidy(k){const o=S.days[k];if(o&&!o.t&&!o.ot&&!o.note)delete S.days[k]}
+function tidy(k){const o=S.days[k];if(o&&!o.t&&!o.ot&&!o.note&&!(o.log&&o.log.length))delete S.days[k]}
 function setT(k,c){const o=day(k);if(!c||c===base(k))delete o.t;else o.t=c;tidy(k)}
 const MS=['ян','фев','мар','апр','май','юни','юли','авг','сеп','окт','ное','дек'],WS=['нд','пн','вт','ср','чт','пт','сб'];
 const kdate=k=>{const p=parse(k);return new Date(p.y,p.m,p.d)};
@@ -639,7 +663,7 @@ function record(){const cur=body();if(lastBody!=null&&cur!==lastBody){const now=
     REDO=[];lastPushT=now;persistH()}
   pendLabel=null;lastBody=cur;updUndo()}
 function updUndo(){const b=$('#ubtn');if(!b)return;b.classList.toggle('off',!HIST.length);$('#rbtn').classList.toggle('off',!REDO.length);b.innerHTML=b.innerHTML.replace(/<i>.*<\/i>/,'')+(HIST.length?`<i>${HIST.length}</i>`:'')}
-function restore(str){S=JSON.parse(str);migrate();applySkin();S.ts=Date.now();lastBody=body();local();persistH();renderAll();if(cur){sheetTypes();const o=S.days[cur]||{};$('#sot').value=o.ot||'';$('#snote').value=o.note||''}updUndo()}
+function restore(str){S=JSON.parse(str);migrate();applySkin();setTimeout(()=>{if(cur)renderLog()},0);S.ts=Date.now();lastBody=body();local();persistH();renderAll();if(cur){sheetTypes();const o=S.days[cur]||{};$('#sot').value=o.ot||'';$('#snote').value=o.note||''}updUndo()}
 function doUndo(){if(!HIST.length){toast('Няма промени за отмяна');return}const e=HIST.pop();REDO.push({l:e.l,s:body()});restore(e.s);toast('Отменено: '+e.l,'redo');buzz(15)}
 function doRedo(){if(!REDO.length)return;buzz(15);const e=REDO.pop();HIST.push({l:e.l,s:body()});restore(e.s);toast('Върнато: '+e.l,'undo')}
 function change(msg,fn){pendLabel=msg||'Промяна';fn();save();if(msg)toast(msg,'undo')}
@@ -665,7 +689,7 @@ let first=true;
 function renderGrid(){
   renderNow();if(ui.year){renderYear();return}$('.cal').classList.remove('yr');$('.top').classList.remove('yr');$('#year').hidden=true;
   const {y,m}=ui;$('#mtitle').textContent=MN[m];$('#ytitle').textContent=y;
-  document.querySelectorAll('#team button').forEach(b=>b.classList.toggle('on',+b.dataset.team===(+S.team||0)));
+  document.querySelectorAll('#team button').forEach(b=>b.classList.toggle('on',+b.dataset.team===curTeam()));
   const off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),cells=Math.ceil((off+n)/7)*7;
   let h='';
   for(let i=0;i<cells;i++){const dt=new Date(y,m,1-off+i),k=key(dt.getFullYear(),dt.getMonth(),dt.getDate()),H=hol(dt.getFullYear()),o=S.days[k]||{},t=T(eff(k)),we=dt.getDay()===0||dt.getDay()===6;
@@ -675,9 +699,9 @@ function renderGrid(){
     const cls=['c',inPlan?'pin':'',ui.plan&&(ui.plan.a===k||ui.plan.b===k)?'pr':'',ui.rStart===k?'rs':'',i>=cells-7?'lr':'',dt.getMonth()!==m?'out':'',we?'we':'',k===TODAY?'td':'',fill?'fill':''].filter(Boolean).join(' ');
     const bd=t&&t.k!=='off'?`<em class="bd${+t.nh>0?' r':''}" style="${sty(t)}">${esc(t.c)}</em>`:'';
     let ov='';if(S.cmp!=null&&S.cmp!==''){const ot=T(baseT(k,S.cmp));const meFree=!t||t.k!=='work',heFree=!ot||ot.k!=='work';ov=`<s class="ov${meFree&&heFree?' both':''}" style="${ot?'--b:'+ot.col:''}">${ot&&ot.k==='work'?esc(ot.c):'·'}</s>`;if(meFree&&heFree)cls2.push('both')}
-    h+=`<button class="${cls}${cls2.length?' '+cls2.join(' '):''}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot?`<i>+${fmt(o.ot)}</i>`:''}${o.note?'<u></u>':''}${ov}</button>`}
+    h+=`<button class="${cls}${cls2.length?' '+cls2.join(' '):''}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot?`<i>+${fmt(o.ot)}</i>`:''}${o.note||(o.log&&o.log.length)?'<u></u>':''}${ov}</button>`}
   $('#grid').innerHTML=h;
-  $('#team').style.setProperty('--i',+S.team||0);
+  $('#team').style.setProperty('--i',curTeam());
   const g=$('#grid'),dir=ui.dir||0;ui.dir=0;
   if(dir){anim(g,[{transform:`translateX(${dir*14}%)`,opacity:0},{transform:'none',opacity:1}],{duration:420});
     anim($('.top .mt'),[{transform:`translateX(${dir*20}px)`,opacity:0},{transform:'none',opacity:1}],{duration:380})}
@@ -689,9 +713,15 @@ function renderNow(){const tk=kadd(TODAY,1),tt=T(eff(TODAY)),tm=T(eff(tk));
   const chip=(lbl,k,t,extra)=>`<button data-go="${k}" style="${t?'--b:'+t.col:''}"><b>${t?esc(t.c):'–'}</b>${lbl} · ${t?esc(t.n).toLowerCase():'—'}${t&&t.from&&t.k==='work'?` <small>${t.from}–${t.to}</small>`:''}${extra||''}</button>`;
   let h=chip('Днес',TODAY,tt)+chip('Утре',tk,tm);
   if(!(tm&&tm.k==='work')){for(let i=2;i<=21;i++){const k=kadd(TODAY,i),t=T(eff(k));if(t&&t.k==='work'){const d=kdate(k);h+=`<button data-go="${k}" style="--b:${t.col}"><b>${esc(t.c)}</b>Следваща · ${WS[d.getDay()]} ${short(k)}${t.from?` <small>${t.from}</small>`:''}</button>`;break}}}
+  for(const w of warnings())h=`<button class="warn" data-tab3="${w.tab}" style="--b:#ff9f0a"><b>!</b>${esc(w.t)}</button>`+h;
+  if(tt&&tt.k==='work'||(T(eff(kadd(TODAY,-1)))||{}).nh>0)h+=`<button id="logtoday" style="--b:#8e8e93"><b>✎</b>Дневник</button>`;
   const nh=nextHolidays(1,60)[0];if(nh){const t=T(eff(nh.k));h+=`<button data-go="${nh.k}" style="--b:#e5604b"><b>★</b>${esc(nh.n)} ${short(nh.k)}${t?` <small>${esc(t.n).toLowerCase()}</small>`:''}</button>`}
   h+=`<button id="cmpb" style="--b:#8e8e93"><b>⇄</b>${S.cmp!=null&&S.cmp!==''?'Сравни: см.'+'АБВГ'[S.cmp]:'Сравни с екип'}</button>`;
   $('#nowbar').innerHTML=h}
+function warnings(){const out=[],y=now.getFullYear(),v=S.vac[y]||{a:20,c:0},left=(+v.a||0)+(+v.c||0)-vacUsed(y),dLeft=dnum(key(y,11,31))-dnum(TODAY);
+  if(+v.c>0&&dLeft<=60){const usedC=Math.min(+v.c,vacUsed(y));if(+v.c-usedC>0)out.push({t:`${+v.c-usedC} дни отпуск от ${y-1} изтичат на 31.12`,tab:'vac'})}
+  if(left>0&&dLeft<=45)out.push({t:`${left} дни неизползван отпуск за ${y}`,tab:'vac'});
+  return out}
 function nextHolidays(n,days){const out=[];for(let i=0;i<=days&&out.length<n;i++){const k=kadd(TODAY,i),d=kdate(k),H=hol(d.getFullYear());if(H[k])out.push({k,n:H[k]})}return out}
 function renderYear(){const y=ui.y;$('.cal').classList.add('yr');$('.top').classList.add('yr');$('#year').hidden=false;$('#mtitle').textContent=String(y);$('#ytitle').textContent='';
   let used=0,ws=0,ns=0;let h='';
@@ -705,6 +735,7 @@ function renderYear(){const y=ui.y;$('.cal').classList.add('yr');$('.top').class
   const dir=ui.dir||0;ui.dir=0;const Y=$('#year');
   if(dir)anim(Y,[{transform:`translateX(${dir*12}%)`,opacity:0},{transform:'none',opacity:1}],{duration:420});
   else Y.querySelectorAll('.mm').forEach((c,i)=>anim(c,[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:400,delay:i*25}))}
+function holPayY(y){const P=S.pay;if(!(+P.sal||+P.rate)||!(+P.hol))return'';let e=0;for(let m=0;m<12;m++)e+=payCalc(y,m).hol;return e?` <small style="color:var(--coral)">(+${Math.round(e)} ${esc(P.cur||'€')})</small>`:''}
 function yearStats(y){const ms=[];let T0={wh:0,wn:0,norm:0,ot:0,hw:0,nights:0,days:0,vac:0,sick:0};
   for(let m=0;m<12;m++){const a=sumRange(key(y,m,1),key(y,m,new Date(y,m+1,0).getDate()));ms.push(a);T0.wh+=a.wh;T0.wn+=a.wn;T0.norm+=a.norm;T0.ot+=a.ot;T0.hw+=a.hw;T0.vac+=a.leave;
     for(const c in a.cnt){const t=T(c);if(!t)continue;if(t.k==='work'){if(+t.nh>0)T0.nights+=a.cnt[c];else T0.days+=a.cnt[c]}if(t.k==='sick')T0.sick+=a.cnt[c]}}
@@ -713,7 +744,7 @@ function yearStats(y){const ms=[];let T0={wh:0,wn:0,norm:0,ot:0,hw:0,nights:0,da
   const v=S.vac[y]||{a:20,c:0},tot=(+v.a||0)+(+v.c||0);
   return `<div class="ystat glass"><div class="yhead"><b>${f1(W)} ч</b><span>отработени · норма ${f1(T0.norm)} · <i style="font-style:normal;color:${diff<0?'var(--red)':'var(--coral)'}">${diff>0?'+':''}${f1(diff)} ч</i></span></div>
    <div class="ybars">${bars}</div>
-   <div class="ysum"><span>Дневни <b>${T0.days}</b></span><span>Нощни <b>${T0.nights}</b></span><span>На празник <b>${T0.hw}</b></span><span>Отпуск <b>${vacUsed(y)}</b>/${tot}</span><span>Болничен <b>${T0.sick}</b> дни</span>${T0.ot?`<span>Извънредни <b>${fmt(T0.ot)}</b> ч</span>`:''}</div></div>`}
+   <div class="ysum"><span>Дневни <b>${T0.days}</b></span><span>Нощни <b>${T0.nights}</b></span><span>На празник <b>${T0.hw}</b>${holPayY(y)}</span><span>Отпуск <b>${vacUsed(y)}</b>/${tot}</span><span>Болничен <b>${T0.sick}</b> дни</span><span>Над нормата <b>${Math.round(ms.reduce((s,a)=>s+Math.max(0,a.wh+a.wn-a.norm),0))}</b> ч <small>(законов таван 150 ч)</small></span></div></div>`}
 function setYear(on,m){ui.year=on;if(!on&&m!=null)ui.m=m;keepUI();renderAll();
   if(!on){const g=$('#grid');anim(g,[{transform:'scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:SP})}}
 function renderBrush(){
@@ -767,7 +798,7 @@ function payCard(){const P=S.pay,sal=+P.sal||0,rate0=+P.rate||0;
   const {a,hr,regH,overH,base,sen,night,over,hol,vac,extra,gross,net}=payCalc(y,m);
   const row=(n,h,v)=>v?`<div class="li"><span class="n">${n}${h!=null?` <small style="color:var(--mute)">(${fmt(Math.round(h*100)/100)} ч)</small>`:''}</span><span class="v">${f2(v)} ${cur}</span></div>`:'';
   return `<div class="card2"><h3>Очаквана заплата за ${MN[m].toLowerCase()}</h3><div class="pay">${f2(gross)} <small>${cur} бруто</small></div><div style="font-size:14px;color:var(--mute);margin-top:2px">≈ ${f2(net)} ${cur} нето · ${f2(hr)} ${cur}/ч</div>
-  <div class="list">${row('Индивидуална заплата',regH,base)}${row(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,sen)}${row('Нощен труд',a.nightH,night)}${row('Извънреден над нормата',overH,over)}${row('Работа на празник',a.holH,hol)}${row('Редовен отпуск',a.vacH,vac)}${row('Други добавки',regH,extra)}</div>
+  <div class="list">${row('Индивидуална заплата',regH,base)}${row(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,sen)}${row('Нощен труд',a.nightH,night)}${row('Извънреден над нормата',overH,over)}${row(`Работа на празник (${fmt(+S.pay.hol||0)}% отгоре)`,a.holH,hol)}${row('Редовен отпуск',a.vacH,vac)}${row('Други добавки',regH,extra)}</div>
   <p class="note2">Като във фиша: заплатата се плаща за нормата минус отпуска, всичко отработено над това е извънреден труд. Без болнични (НОИ) и еднократни суми. Нетото е приблизително (13,78% осигуровки, 10% данък).</p></div>`+paidCard(y,m,gross,net,cur,f2)}
 function renderVac(){
   const y=ui.y,v=S.vac[y]||{a:20,c:0},used=vacUsed(y),tot=(+v.a||0)+(+v.c||0),left=tot-used;
@@ -777,6 +808,20 @@ function renderVac(){
   <button class="btn" id="planvac" style="width:100%;margin-top:14px;min-height:52px;font-size:17px">Планирай отпуск</button>
   <div class="two"><div><label for="va">Полагаем за ${y}</label><input type="number" id="va" data-y="${y}" value="${+v.a||0}"></div><div><label for="vc">Прехвърлени от ${y-1}</label><input type="number" id="vc" data-y="${y}" value="${+v.c||0}"></div></div>${bestVacHTML()}${holidaysHTML()}`;
 }
+async function packData(){const json=JSON.stringify(S);const cs=new CompressionStream('deflate-raw');const buf=await new Response(new Blob([json]).stream().pipeThrough(cs)).arrayBuffer();let b='';new Uint8Array(buf).forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpackData(t){t=t.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new DecompressionStream('deflate-raw');return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(ds)).text())}
+function loadQRLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qrcode.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function showQR(){const box=$('#qrbox');box.innerHTML='<p class="msg">Подготвям…</p>';
+  try{await loadQRLib();const url=location.origin+location.pathname+'#import='+await packData();const q=qrcode(0,'L');q.addData(url,'Byte');q.make();
+    box.innerHTML=`<div class="qr">${q.createSvgTag({cellSize:4,margin:4,scalable:true})}</div><p class="msg">${Math.round(url.length/100)/10} KB · кодът съдържа всичките ти данни — не го показвай на други.</p>`}
+  catch(e){box.innerHTML='<p class="msg">Не се получи (няма интернет или данните са твърде много). Ползвай „Свали файл“ отдолу.</p>'}}
+var importing=false;
+async function checkImport(){const m=location.hash.match(/^#import=(.+)$/);if(!m)return;importing=true;const clear=()=>{history.replaceState(null,'',location.pathname);importing=false};
+  try{const d=await unpackData(m[1]);if(!d||!d.types)throw 0;const cnt=Object.keys(d.days||{}).length;
+    const ok=await ask(`Зареди данните от другия телефон?`,`${cnt} дни с промени, ротация и настройки. Текущите данни тук ще бъдат заменени (може да се върне с ↶).`);
+    clear();if(ok){change('Прехвърлени данни от друг телефон',()=>{S=d;migrate()});applySkin();renderAll();toast('Данните са прехвърлени ✓','undo')}}
+  catch(e){clear();toast('Кодът не може да се прочете')}}
+function ask(t,x){return new Promise(res=>{const d=document.createElement('div');d.className='askbox';d.innerHTML=`<div class="askc glass"><h3>${esc(t)}</h3><p>${esc(x)}</p><div class="two"><button class="btn g" data-a="0">Не</button><button class="btn" data-a="1">Да, зареди</button></div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;d.remove();res(b.dataset.a==='1')})})}
 function exportICS(){const months=+$('#icsm').value||6,rem=$('#icsr').value,p=n=>String(n).padStart(2,'0'),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smeni//BG','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Смени'];
   const st=kadd(TODAY,-1),end=(()=>{const d=new Date();d.setMonth(d.getMonth()+months);return key(d.getFullYear(),d.getMonth(),d.getDate())})(),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const dt=(k,hm)=>k.replace(/-/g,'')+'T'+hm.replace(':','')+'00';let n=0;
@@ -836,6 +881,12 @@ function excessOf(pairs){if(!pairs.length)return 0;const snap=JSON.stringify(S);
 function leaveChange(label,pairs){change(label,()=>pairs.forEach(([x,c])=>setT(x,c)));const b=pairs.length&&(blockAt(pairs[0][0])||blockAt(pairs[pairs.length-1][0]));
   if(b)toast(`${label} · +${fmt(b.ex)} ч към компенсации`,'undo');return b?b.ex:0}
 const exLine=ex=>ex>0.05?`<p style="color:var(--coral);font-weight:600;margin-top:4px">Отпускът е с ${fmt(ex)} ч повече от смените в тези дни → <b>+${fmt(ex)} ч към компенсации</b></p>`:'';
+/* ---- дневник на смяната: записи по часове ---- */
+function logSortKey(k,t){const ty=T(eff(k));let m=(+t.slice(0,2))*60+(+t.slice(3,5)||0);if(ty&&ty.from&&ty.to&&ty.to<=ty.from&&t<ty.from)m+=1440;return m}
+function renderLog(){if(!cur)return;const o=S.days[cur]||{},L=(o.log||[]).map((x,i)=>({...x,i})).sort((a,b)=>logSortKey(cur,a.t)-logSortKey(cur,b.t));
+  $('#loglist').innerHTML=L.length?`<div class="list" style="margin-top:0">${L.map(x=>`<div class="li log"><b>${esc(x.t)}</b><span class="n">${esc(x.x)}</span><button class="x" data-ldel="${x.i}" aria-label="Изтрий">×</button></div>`).join('')}</div>`:`<p class="note2" style="margin:0 0 6px">Още няма записи. Пиши по часове какво си правил — остава само на телефона.</p>`;
+  if(!$('#logt').value){const ty=T(eff(cur));if(cur===TODAY||(cur===kadd(TODAY,-1)&&ty&&ty.to<=ty.from)){const d=new Date();$('#logt').value=pad(d.getHours())+':'+pad(Math.floor(d.getMinutes()/5)*5)}else $('#logt').value=(ty&&ty.from)||'08:00'}}
+function addLog(){const t=$('#logt').value,x=$('#logx').value.trim();if(!t||!x||!cur)return;const k=cur;change(`Дневник ${short(k)} ${t}`,()=>{const o=day(k);(o.log||(o.log=[])).push({t,x})});$('#logx').value='';renderLog();renderGrid()}
 function compData(){
   let b=+S.compStart||0;const rows=[];
   for(const [k,o] of Object.entries(S.days)){
@@ -852,7 +903,8 @@ function renderComp(){
   <div class="list led">${rows.slice(0,15).map(r=>`<div class="li"><span class="d">${dd(r.k)}</span><span class="n">${esc(r.n)}</span><span class="v" style="color:${r.h<0?'var(--red)':'var(--ink)'}">${r.h>0?'+':''}${fmt(r.h)} ч</span>${r.i!=null?`<button class="x" data-del="${r.i}" aria-label="Изтрий">×</button>`:''}</div>`).join('')||'<div class="li"><span class="n" style="color:var(--mute);font-size:14px;padding:10px 0">Още няма записи. Извънредните часове и дните „Компенсация“ се смятат сами.</span></div>'}</div>`;
 }
 function renderSettings(){
-  $('#pat').value=S.pattern;$('#pst').value=S.start;
+  {const r=rotFor(TODAY);$('#pat').value=r.pattern;$('#pst').value=r.start;if(!$('#rfrom').value)$('#rfrom').value=TODAY;$('#rteam').value=String(+r.team||0);
+   $('#rotlist').innerHTML=(S.rot||[]).length?`<div class="list">`+`<div class="li"><span class="n"><small style="color:var(--mute)">Начален</small> ${esc(S.pattern)} · см.${'АБВГ'[+S.team||0]}</span></div>`+S.rot.map((x,i)=>`<div class="li"><span class="n"><b>от ${short(x.from)} ${x.from.slice(0,4)}</b> ${esc(x.pattern)} · см.${'АБВГ'[+x.team||0]}</span><button class="x" data-rdel="${i}" aria-label="Изтрий">×</button></div>`).join('')+`</div>`:''}
   const p=pat();$('#pprev').innerHTML=p.length?Array.from({length:14},(_,i)=>{const t=T(p[i%p.length]);return `<span style="${sty(t)}">${esc(p[i%p.length])}</span>`}).join(''):'';
   const ko=Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   $('#types').innerHTML=S.types.map((t,i)=>`<div class="trow" data-i="${i}"><input type="color" value="${t.col}" data-f="col" aria-label="Цвят"><span class="cd">${esc(t.c)}</span><input value="${esc(t.n)}" data-f="n" aria-label="Име"><input type="number" step="0.5" value="${+t.h||0}" data-f="h" aria-label="Часове"><select data-f="k" aria-label="Вид">${ko.replace(`value="${t.k}"`,`value="${t.k}" selected`)}</select><input type="number" step="0.5" value="${+t.nh||0}" data-f="nh" aria-label="Нощни часове">${t.k==='work'?`<div class="tt"><span>от</span><input type="time" value="${t.from||''}" data-f="from" aria-label="Начало"><span>до</span><input type="time" value="${t.to||''}" data-f="to" aria-label="Край"></div>`:''}</div>`).join('');
@@ -879,7 +931,7 @@ function multiPrev(){const t=T(eff(cur));if(!t)return;const n=Math.max(1,Math.mi
    ${b.per?row(`Край на периода (${b.per.lbl})`,f1(b.per.v),{t:f1(a.per.v),c:col(a.per.v)}):''}
    ${t.k==='vac'?row('Остават дни отпуск',b.vacLeft,{t:a.vacLeft,c:a.vacLeft<0?'var(--red)':'var(--ink)'}):''}</div>${(()=>{const sn=JSON.stringify(S);setT(cur,null);const e=excessOf(P.out);S=JSON.parse(sn);return exLine(e)})()}`;
   $('#mprev').dataset.plan=JSON.stringify(P.out);$('#mprev').dataset.cnt=P.cnt}
-function openDay(k){cur=k;ui.open=true;const p=parse(k),H=hol(p.y),o=S.days[k]||{};
+function openDay(k){cur=k;ui.open=true;setTimeout(()=>renderLog(),0);const p=parse(k),H=hol(p.y),o=S.days[k]||{};
   $('#sdate').textContent=`${p.d} ${MN[p.m].toLowerCase()}, ${WD[new Date(p.y,p.m,p.d).getDay()]}`;
   $('#shol').textContent=H[k]||'';
   $('#mn').value=1;sheetTypes();$('#sot').value=o.ot||'';$('#snote').value=o.note||'';$('#smore').open=!!(o.ot||o.note);
@@ -903,11 +955,15 @@ document.addEventListener('click',e=>{
   if(el.closest('#quick')){quickPick(el);return}
   buzz(7);
   if(el.id==='undo'||el.id==='ubtn'){doUndo();return}
+  if(el.id==='logadd'){addLog();return}
+  if(el.dataset.ldel!=null){const k=cur,i=+el.dataset.ldel;change(`Дневник ${short(k)}: изтрит запис`,()=>{const o=day(k);o.log.splice(i,1);tidy(k)});renderLog();renderGrid();return}
+  if(el.id==='logtoday'){const tt=T(eff(TODAY)),yk=kadd(TODAY,-1),yt=T(eff(yk)),h=new Date().getHours();const k=(yt&&yt.to&&yt.to<=yt.from&&h<+yt.to.slice(0,2))?yk:TODAY;openDay(k);setTimeout(()=>{$('#slog').scrollIntoView({block:'center'});$('#logx').focus()},450);return}
   if(el.id==='rbtn'){if(REDO.length)doRedo();else toast('Няма какво да се повтори');return}
   if(el.id==='planvac'){startPlan();return}
   if(el.dataset.best!=null){const x=bestVac(6,150)[+el.dataset.best];if(!x)return;leaveChange(`Отпуск ${short(x.k0)}${x.k1!==x.k0?' – '+short(x.k1):''} · ${x.n} ${unitW(vacT(),x.n)}`,x.plan);const p=parse(x.k0);ui.y=p.y;ui.m=p.m;showPanel(null);renderAll();return}
-  if(el.id==='cmpb'){const opts=[null,0,1,2,3].filter(v=>v===null||v!==(+S.team||0));const i=opts.indexOf(S.cmp==null||S.cmp===''?null:+S.cmp);const nx=opts[(i+1)%opts.length];S.cmp=nx;save();renderGrid();if(nx!=null)toast(`Сравнение със см.${'АБВГ'[nx]} · зелено = свободни и двамата`);return}
+  if(el.id==='cmpb'){const opts=[null,0,1,2,3].filter(v=>v===null||v!==curTeam());const i=opts.indexOf(S.cmp==null||S.cmp===''?null:+S.cmp);const nx=opts[(i+1)%opts.length];S.cmp=nx;save();renderGrid();if(nx!=null)toast(`Сравнение със см.${'АБВГ'[nx]} · зелено = свободни и двамата`);return}
   if(el.id==='icsdl'){exportICS();return}
+  if(el.id==='qrbtn'){showQR();return}
   if(el.id==='plancancel'){endPlan();return}
   if(el.id==='planok'){planOk();return}
   if(el.id==='tipsagain'){showPanel(null);setTimeout(()=>startTips(),350);return}
@@ -920,9 +976,10 @@ document.addEventListener('click',e=>{
   if(el.dataset.go){const p=parse(el.dataset.go);const d=Math.sign((p.y-ui.y)*12+p.m-ui.m);ui.year=false;ui.y=p.y;ui.m=p.m;ui.dir=d;keepUI();renderAll();const c=$(`[data-k="${el.dataset.go}"]`);anim(c,[{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:500,easing:SP,fill:'none'});return}
   if(el.dataset.rm!=null){ui.range=el.dataset.rm==='1';ui.rStart=null;renderBrush();renderGrid();return}
   if(el.dataset.tab2){showPanel(el.dataset.tab2);return}
+  if(el.dataset.tab3){showPanel(el.dataset.tab3);return}
   if(el.id==='prev'||el.id==='next'){goMonth(el.id==='next'?1:-1);return}
   if(el.id==='today'){ui.year=false;const d=Math.sign((now.getFullYear()-ui.y)*12+now.getMonth()-ui.m);ui.y=now.getFullYear();ui.m=now.getMonth();ui.dir=d;keepUI();renderAll();if(!d){const c=$(`[data-k="${TODAY}"] .dn`);anim(c,[{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'none'}],{duration:500,easing:SP,fill:'none'})}return}
-  if(el.dataset.team!=null){const n=+el.dataset.team;if(n===(+S.team||0))return;change('Екип: см.'+'АБВГ'[n],()=>{S.team=n});renderAll();return}
+  if(el.dataset.team!=null){const n=+el.dataset.team;if(n===curTeam())return;change('Екип: см.'+'АБВГ'[n],()=>{const r=rotFor(TODAY);if(r.base)S.team=n;else r.team=n});renderAll();return}
   if(el.classList.contains('chip')){const c=el.dataset.c;ui.brush=(!c||ui.brush===c)?null:c;ui.rStart=null;keepUI();renderBrush();renderGrid();return}
   if(el.dataset.k&&ui.plan){planTap(el.dataset.k);return}
   if(el.dataset.k){const k=el.dataset.k;
@@ -947,10 +1004,15 @@ document.addEventListener('click',e=>{
   if(el.id==='gos'){e.preventDefault();showPanel('settings');return}
   if(el.dataset.tab){showPanel(ui.panel===el.dataset.tab?null:el.dataset.tab);return}
   if(el.id==='pclose'){showPanel(null);return}
+  if(el.id==='psavefrom'){const p=pats($('#pat').value),bad=p.filter(c=>!T(c)),from=$('#rfrom').value,st=$('#pst').value;
+    if(!p.length||!st||!from){$('#pmsg').textContent='Въведи смените, началната дата и от кога важи.';return}
+    if(bad.length){$('#pmsg').textContent='Непознати букви: '+bad.join(', ');return}
+    change(`Нов график от ${short(from)}`,()=>{S.rot=(S.rot||[]).filter(r=>r.from!==from);S.rot.push({from,pattern:p.join(','),start:st,team:+$('#rteam').value});S.rot.sort((a,b)=>a.from<b.from?-1:1)});renderAll();$('#pmsg').textContent=`Новият график важи от ${short(from)}. Преди тази дата всичко е както беше.`;return}
+  if(el.dataset.rdel!=null){const i=+el.dataset.rdel,r=(S.rot||[])[i];if(!r)return;change(`Изтрит график от ${short(r.from)}`,()=>S.rot.splice(i,1));renderAll();return}
   if(el.id==='psave'){const p=$('#pat').value.split(/[,\s]+/).filter(Boolean),bad=p.filter(c=>!T(c));
     if(!p.length||!$('#pst').value){$('#pmsg').textContent='Въведи поне една смяна и начална дата.';return}
     if(bad.length){$('#pmsg').textContent='Непознати букви: '+bad.join(', ')+'. Добави ги във „Видове смени“.';return}
-    S.pattern=p.join(',');S.start=$('#pst').value;S.setup=true;save();renderAll();$('#pmsg').textContent='Ротацията е запазена. Ръчно сменените дни остават.';return}
+    change('Ротация за целия календар',()=>{S.pattern=p.join(',');S.start=$('#pst').value;S.team=curTeam();S.rot=[];S.setup=true});renderAll();$('#pmsg').textContent='Ротацията е запазена за целия календар. Ръчно сменените дни остават.';return}
   if(el.id==='nadd'){const c=$('#ncode').value.trim().toUpperCase(),n=$('#nname').value.trim();
     if(!c||!n){$('#tmsg').textContent='Нужни са буква и име.';return}if(T(c)){$('#tmsg').textContent='Буквата „'+c+'“ вече е заета.';return}
     S.types.push({c,n,k:$('#nkind').value,h:parseFloat($('#nh').value)||0,nh:parseFloat($('#nnh').value)||0,col:$('#ncol').value});save();$('#ncode').value=$('#nname').value=$('#nh').value=$('#nnh').value='';$('#tmsg').textContent='Добавена.';renderAll();return}
@@ -971,6 +1033,7 @@ if(!document.fullscreenEnabled)$('#fs').hidden=true;
  const go=()=>{if(S.autoFS===false||isFS()||!document.fullscreenEnabled)return;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})};
  addEventListener('pointerup',go,{capture:true});}
 $('#mn').addEventListener('input',multiPrev);
+$('#logx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addLog()}});
 $('#sot').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));const o=day(cur);if(v)o.ot=v;else delete o.ot;tidy(cur);save()});
 $('#snote').addEventListener('input',e=>{const o=day(cur),v=e.target.value.trim();if(v)o.note=v;else delete o.note;tidy(cur);save()});
 document.addEventListener('change',e=>{const t=e.target;
@@ -1054,11 +1117,11 @@ document.addEventListener('pointerdown',e=>{if(!$('#quick').hidden&&!e.target.cl
  cal.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=null},{passive:true});
  cal.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(lock==null&&(Math.abs(dx)>8||Math.abs(dy)>8))lock=Math.abs(dx)>Math.abs(dy);if(lock&&!RM){g.style.transform=`translateX(${dx*.35}px)`;g.style.opacity=String(1-Math.min(.4,Math.abs(dx)/600))}},{passive:true});
  cal.addEventListener('touchend',()=>{if(x0==null)return;g.style.transform='';g.style.opacity='';if(lock&&Math.abs(dx)>60)goMonth(dx<0?1:-1);x0=null;lock=null},{passive:true});}
-renderAll();showPanel(ui.panel||null);
+renderAll();showPanel(ui.panel||null);checkImport();
 try{if(!localStorage.getItem('wcal_tips'))setTimeout(startTips,900)}catch(e){}
 connect();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{})}).catch(()=>{});
-  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||ui.open)return;reloaded=true;keepUI();location.reload()});}
+  let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded||ui.open||importing)return;reloaded=true;keepUI();location.reload()});}
 }
 </script>
 </body></html>
