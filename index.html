@@ -528,6 +528,7 @@ try{const l=JSON.parse(localStorage.getItem('wcal')||'null');if(l&&l.types&&l.ts
 function migrate(){if(S.norm==null)S.norm=8;if(S.nf==null)S.nf=1.143;if(S.team==null)S.team=0;if(!S.days)S.days={};if(!S.ledger)S.ledger=[];if(!S.vac)S.vac={};
 S.types.forEach(t=>{if(t.nh==null)t.nh=t.c==='Н'?8:0;if(t.from==null&&t.k==='work'){t.from=t.c==='Н'?'20:00':'08:00';t.to=t.c==='Н'?'08:00':'20:00'}});
 if(S.nf===1.143)S.nf=1.1429;if(!S.types.find(t=>t.c==='Р'))S.types.splice(Math.max(0,S.types.findIndex(t=>t.k==='off')),0,{c:'Р',n:'Редовна',k:'work',h:8,nh:0,col:'#8e8e93',from:'08:00',to:'16:30'});
+if(S.ledger)S.ledger=S.ledger.filter(l=>!l.auto);
 if(!S.sum)S.sum={len:1,start:0};if(!S.pay)S.pay={rate:0,cur:'€',night:0,sen:0,hol:100,ot:50}}
 migrate();
 function applySkin(){const k=S.skin||'grey';document.documentElement.dataset.skin=k;const m=document.querySelector('meta[name=theme-color]');try{document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.setAttribute('content',k==='grey'?'#7b7b7d':'#e4e6eb'))}catch(e){}}
@@ -743,20 +744,24 @@ function renderPlan(){const P=$('#plan'),p=ui.plan,t=vacT();const was=P.hidden;P
   if(was)anim(P,[{transform:'translateY(60px)',opacity:0},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.32,1.2,.6,1)'})}
 function planOk(){const p=ui.plan,t=vacT(),plan=planRange(),n=plan.filter(x=>x[1]===t.c).length;if(!n)return;
   leaveChange(`Отпуск ${short(p.a)}${p.b?' – '+short(p.b):''} · ${n} ${unitW(t,n)}`,plan);endPlan();renderAll()}
-/* отпуск с повече часове от смените → разликата отива в компенсации */
-function workedIn(k0,k1){const a=sumRange(k0,k1);return a.wh+a.wn}
-function excessOf(pairs){if(!pairs.length||!pairs.some(([x,c])=>(T(c)||{}).k==='vac'))return 0;const ks=pairs.map(p=>p[0]).sort(),k0=ks[0],k1=ks[ks.length-1];
-  const snap=JSON.stringify(S),b=workedIn(k0,k1);pairs.forEach(([x,c])=>setT(x,c));const a=workedIn(k0,k1);S=JSON.parse(snap);return Math.round((a-b)*100)/100}
-function leaveChange(label,pairs){const ex=excessOf(pairs),ks=pairs.map(p=>p[0]).sort(),k0=ks[0],k1=ks[ks.length-1];
-  change(label,()=>{pairs.forEach(([x,c])=>setT(x,c));if(ex>0.05)S.ledger.push({d:k0,h:ex,n:`Отпуск ${short(k0)}${k1!==k0?' – '+short(k1):''}: часове над смените`,auto:1})});
-  if(ex>0.05){toast(`${label} · +${fmt(ex)} ч към компенсации`,'undo');showExcess(ex)}return ex}
-function showExcess(ex){const el=$('#toast');anim(el,[{transform:'translate(-50%,0) scale(1)'},{transform:'translate(-50%,0) scale(1.06)'},{transform:'translate(-50%,0)'}],{duration:500,delay:300,fill:'none'})}
+/* отпуск с повече часове от смените → разликата отива в компенсации.
+   Смята се винаги наново за всеки отпуск (поредни дни „О“ заедно със съботите/неделите вътре), затова не се дублира. */
+function leaveBlocks(){const ks=Object.keys(S.days).filter(k=>S.days[k].t).sort(),out=[];let cur=null;
+  for(const k of ks){const t=T(S.days[k].t);if(!t||!(t.k==='vac'||t.k==='off')){cur=null;continue}
+    let join=false;if(cur){join=true;for(let x=kadd(cur.k1,1);x<k;x=kadd(x,1)){const tx=T(eff(x));if(isWD(x)||(tx&&tx.k!=='off')){join=false;break}}}
+    if(join){for(let x=kadd(cur.k1,1);x<k;x=kadd(x,1))cur.days.push(x);cur.k1=k;cur.days.push(k)}else{cur={k0:k,k1:k,days:[k]};out.push(cur)}}
+  return out.filter(b=>b.days.some(k=>(T(S.days[k].t)||{}).k==='vac')).map(b=>{let base=0,act=0;b.days.forEach(k=>{const r=dayCalc(k);base+=r.sh+r.sn;act+=r.wh-r.ot+r.wn});b.ex=Math.round((act-base)*100)/100;return b}).filter(b=>b.ex>0.05)}
+const blockAt=k=>leaveBlocks().find(b=>k>=b.k0&&k<=b.k1);
+function excessOf(pairs){if(!pairs.length)return 0;const snap=JSON.stringify(S);pairs.forEach(([x,c])=>setT(x,c));const b=blockAt(pairs[0][0])||blockAt(pairs[pairs.length-1][0]);S=JSON.parse(snap);return b?b.ex:0}
+function leaveChange(label,pairs){change(label,()=>pairs.forEach(([x,c])=>setT(x,c)));const b=pairs.length&&(blockAt(pairs[0][0])||blockAt(pairs[pairs.length-1][0]));
+  if(b)toast(`${label} · +${fmt(b.ex)} ч към компенсации`,'undo');return b?b.ex:0}
 const exLine=ex=>ex>0.05?`<p style="color:var(--coral);font-weight:600;margin-top:4px">Отпускът е с ${fmt(ex)} ч повече от смените в тези дни → <b>+${fmt(ex)} ч към компенсации</b></p>`:'';
 function compData(){
   let b=+S.compStart||0;const rows=[];
   for(const [k,o] of Object.entries(S.days)){
     if(o.ot){b+=+o.ot;rows.push({k,h:+o.ot,n:'Извънредни'+(o.note?' · '+o.note:'')})}
     const t=T(o.t);if(t&&t.k==='comp'){b-=+t.h||0;rows.push({k,h:-(+t.h||0),n:t.n})}}
+  leaveBlocks().forEach(B=>{b+=B.ex;rows.push({k:B.k0,h:B.ex,n:`Отпуск ${short(B.k0)}${B.k1!==B.k0?' – '+short(B.k1):''}: часове над смените`})});
   S.ledger.forEach((l,i)=>{b+=+l.h||0;rows.push({k:l.d,h:+l.h||0,n:l.n||'Ръчно',i})});
   rows.sort((a,c)=>a.k<c.k?1:a.k>c.k?-1:0);return {b,rows};
 }
