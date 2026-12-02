@@ -631,7 +631,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
-<p class="ver">Смени 1.1 · отправна точка: 1.0 „Графит“</p>
+<p class="ver">Смени 1.2 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -710,13 +710,14 @@ const HC={};
 function hol(y){
   if(HC[y])return HC[y];const h={};const add=(m,d,n)=>{h[key(y,m,d)]=n};
   add(0,1,'Нова година');add(2,3,'Освобождението на България');add(4,1,'Ден на труда');add(4,6,'Гергьовден');add(4,24,'Ден на писмеността');add(8,6,'Съединението');add(8,22,'Независимостта');add(11,24,'Бъдни вечер');add(11,25,'Коледа');add(11,26,'Коледа');
+  const fixedK=Object.keys(h);
   const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,mo=Math.floor((d+e+114)/31),da=(d+e+114)%31+1;
   const E=Date.UTC(y,mo-1,da+13);
-  [[-2,'Разпети петък'],[-1,'Велика събота'],[0,'Великден'],[1,'Великден']].forEach(([o,n])=>{const t=new Date(E+o*864e5);h[key(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())]=n});
-  const fixed=Object.keys(h).filter(k=>!/Великден|Разпети|Велика/.test(h[k])).sort();
+  [[-2,'Разпети петък'],[-1,'Велика събота'],[0,'Великден'],[1,'Великден']].forEach(([o,n])=>{const t=new Date(E+o*864e5),kk=key(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());h[kk]=h[kk]?h[kk]+' и '+n:n});
+  const fixed=fixedK.sort(),own={};fixed.forEach(k=>own[k]=h[k].split(' и ')[0]);
   for(const k of fixed){const p=parse(k);let dt=new Date(p.y,p.m,p.d);const w=dt.getDay();if(w!==0&&w!==6)continue;
     do{dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1)}while(dt.getDay()===0||dt.getDay()===6||h[key(dt.getFullYear(),dt.getMonth(),dt.getDate())]);
-    if(dt.getFullYear()===y)h[key(y,dt.getMonth(),dt.getDate())]='Почивен ден вместо '+h[k];}
+    if(dt.getFullYear()===y)h[key(y,dt.getMonth(),dt.getDate())]='Почивен ден вместо '+own[k];}
   return HC[y]=h;
 }
 const T=c=>S.types.find(t=>t.c===c);
@@ -869,7 +870,7 @@ function yearStats(y){const ms=[];let T0={wh:0,wn:0,norm:0,ot:0,hw:0,nights:0,da
   const v=S.vac[y]||{a:20,c:0},tot=(+v.a||0)+(+v.c||0);
   return `<div class="ystat glass"><div class="yhead"><b>${f1(W)} ч</b><span>отработени · норма ${f1(T0.norm)} · <i style="font-style:normal;color:${diff<0?'var(--red)':'var(--coral)'}">${diff>0?'+':''}${f1(diff)} ч</i></span></div>
    <div class="ybars">${bars}</div>
-   <div class="ysum"><span>Дневни <b>${T0.days}</b></span><span>Нощни <b>${T0.nights}</b></span><span>На празник <b>${T0.hw}</b>${holPayY(y)}</span><span>Отпуск <b>${vacUsed(y)}</b>/${tot}</span><span>Болничен <b>${T0.sick}</b> дни</span><span>Над нормата <b>${Math.round(ms.reduce((s,a)=>s+Math.max(0,a.wh+a.wn-a.norm),0))}</b> ч <small>(законов таван 150 ч)</small></span></div></div>`}
+   <div class="ysum"><span>Дневни <b>${T0.days}</b></span><span>Нощни <b>${T0.nights}</b></span><span>На празник <b>${T0.hw}</b>${holPayY(y)}</span><span>Отпуск <b>${vacUsed(y)}</b>/${tot}</span><span>Болничен <b>${T0.sick}</b> дни</span>${(()=>{const Y=ktYear(y);return `<span>Над нормата <b>${Math.round(Y.over)}</b> ч</span>${Y.rests?`<span>Доп. почивки <b>${Y.rests}</b></span>`:''}<span>Извънреден труд <b>${fmt(Math.round(Y.all*10)/10)}</b> ч <small>(таван 150)</small></span>`})()}</div></div>`}
 function setYear(on,m){ui.year=on;if(!on&&m!=null)ui.m=m;keepUI();renderAll();
   if(!on){const g=$('#grid');anim(g,[{transform:'scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:SP})}}
 function renderBrush(){
@@ -1092,33 +1093,45 @@ function ktIssues(y,m){if(ktMemo.ts!==S.ts)ktMemo={ts:S.ts,m:{}};const id=`${y}-
   out.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);return ktMemo.m[id]=out}
 const ktMarks=(y,m)=>{const s=new Set();ktIssues(y,m).forEach(i=>{s.add(i.k);if(i.k2)s.add(i.k2)});return s};
 /* отчетни периоди, които започват през годината: [{k0,k1,lbl,ex (над нормата), end, cur}] */
-function ktPeriods(y){const L=+S.sum.len||1,st=+S.sum.start||0,out=[];
-  for(let m=((st%L)+L)%L;m<12;m+=L){let m1=m+L-1,y1=y;if(m1>11){m1-=12;y1++}const k0=key(y,m,1),k1=key(y1,m1,new Date(y1,m1+1,0).getDate()),a=sumRange(k0,k1);
-    out.push({k0,k1,m0:m,m1,y1,lbl:L>1?`${MS[m]} – ${MS[m1]}${y1!==y?' '+y1:''}`:MN[m].toLowerCase(),ex:a.wh+a.wn-a.norm,end:k1<TODAY,cur:k0<=TODAY&&TODAY<=k1})}
+/* дължина на дългата смяна (12 ч) — над нормата първо се изравнява с допълнителни почивки по толкова часа */
+const longShift=()=>Math.max(0,...S.types.filter(t=>t.k==='work').map(t=>+t.h||0));
+/* над нормата за период, с месечно закръглено приравняване на нощните (както в графика на работодателя) */
+function ktPeriods(y){const L=+S.sum.len||1,st=+S.sum.start||0,out=[],SH=longShift();
+  for(let m=((st%L)+L)%L;m<12;m+=L){let m1=m+L-1,y1=y;if(m1>11){m1-=12;y1++}const k0=key(y,m,1),k1=key(y1,m1,new Date(y1,m1+1,0).getDate());
+    let ex=0,comp=0,offT=0;
+    for(let i=0;i<L;i++){const [yy,mm]=ymAdd(y,m,i),a=sumRange(key(yy,mm,1),key(yy,mm,new Date(yy,mm+1,0).getDate()));ex+=a.wh+Math.round(a.wn*10)/10-a.norm;
+      for(const c in a.cnt)if((T(c)||{}).k==='comp')comp+=a.cnt[c]}
+    for(const k in S.days){if(k<k0||k>k1)continue;const o=S.days[k],t=T(o.t),b=T(base(k));if(t&&t.k==='off'&&b&&b.k==='work')offT++}
+    const pos=Math.max(0,ex),rest=SH>8?Math.floor(pos/SH+1e-9):0;
+    out.push({k0,k1,m0:m,m1,y1,lbl:L>1?`${MS[m]} – ${MS[m1]}${y1!==y?' '+y1:''}`:MN[m].toLowerCase(),ex,rest,it:pos-rest*SH,restAll:rest+offT,taken:offT+comp,end:k1<TODAY,cur:k0<=TODAY&&TODAY<=k1})}
   return out}
-/* над нормата за годината: досега (приключили периоди) и по график до края */
-function ktYear(y){const P=ktPeriods(y);let done=0,all=0;P.forEach(p=>{const e=Math.max(0,p.ex);all+=e;if(p.end)done+=e});return {done,all,P}}
+/* извънреден труд за годината след допълнителните почивки: досега и по график до края */
+function ktYear(y){const P=ktPeriods(y);let done=0,all=0,rests=0,taken=0,over=0;P.forEach(p=>{all+=p.it;rests+=p.restAll;taken+=p.taken;over+=Math.max(0,p.ex);if(p.end)done+=p.it});return {done,all,rests,taken,over,P}}
 function ktCard(){const {y,m}=ui,I=ktIssues(y,m),Y=ktYear(y),f1=v=>fmt(Math.round(v*10)/10),L=+S.sum.len||1;
   const per=Y.P.find(p=>key(y,m,1)>=p.k0&&key(y,m,1)<=p.k1)||ktPeriods(y-1).find(p=>key(y,m,1)>=p.k0&&key(y,m,1)<=p.k1);
   const A=sumRange(key(y,m,1),key(y,m,new Date(y,m+1,0).getDate())),P=S.pay,hasPay=!!(+P.sal||+P.rate);
   let h=`<div class="card2 kt" id="ktcard"><h3>По Кодекса на труда</h3>`;
   h+=I.length?`<div class="ktst bad"><b>!</b>${plural(I.length,'забележка','забележки')} за ${MN[m].toLowerCase()}</div><div class="list" style="margin-top:8px">${I.map(i=>`<button class="li ktli" data-dopen="${i.k}"><span class="n">${esc(i.t)}<small>${esc(i.tip)} <i>${i.art} КТ</i></small></span>${IC.go}</button>`).join('')}</div>`
     :`<div class="ktst ok"><b>✓</b>Почивките и извънредните за ${MN[m].toLowerCase()} са в рамките</div>`;
-  /* отчетен период: над нормата = извънреден труд */
+  /* отчетен период: над нормата → допълнителни почивки + извънреден труд */
+  const SH=longShift();
   if(per){const ex=per.ex,cur=esc(P.cur||'€');let line;
-    if(ex>0.05){const pc=hasPay?payCalc(y,m):null,eur=pc&&L===1&&pc.over?` ≈ ${f2d(pc.over)} ${cur}`:'';
-      line=per.end?`<b>+${f1(ex)} ч над нормата</b> за ${per.lbl}. Това е извънреден труд и трябва да е платен с увеличение поне ${fmt(+P.ot||50)}%${eur} — свери с фиша.`
-        :`По график ${per.lbl} завършва с <b>+${f1(ex)} ч над нормата</b>. Ако останат, се плащат като извънреден труд (поне +${fmt(+P.ot||50)}%)${eur}.`}
-    else if(ex<-0.05)line=`${per.end?'Периодът':'По график периодът'} ${per.lbl} ${per.end?'завърши':'завършва'} с <b>${f1(ex)} ч под нормата</b> — няма извънреден труд.`;
-    else line=`${per.lbl}: точно по норма.`;
+    if(ex>0.05){const pc=hasPay?payCalc(y,m):null,eur=pc&&L===1&&per.it>0.05?` ≈ ${f2d(pc.hr*per.it*(1+(+P.ot||0)/100))} ${cur}`:'';
+      const head=per.end?`${per.lbl[0].toUpperCase()+per.lbl.slice(1)}: <b>+${f1(ex)} ч над нормата</b>`:`По график ${per.lbl} е с <b>+${f1(ex)} ч над нормата</b>`;
+      line=per.rest?`${head}. Това прави <b>${plural(per.rest,'допълнителна почивка','допълнителни почивки')}</b> по ${fmt(SH)} ч${per.it>0.05?` и <b>${f1(per.it)} ч извънреден труд</b>${eur}`:''}.${per.taken?` Взети почивки: ${per.taken}.`:''}`
+        :`${head} — това е <b>извънреден труд</b>, платен с увеличение поне ${fmt(+P.ot||50)}%${eur}.${per.taken?` Взети допълнителни почивки: ${per.taken}.`:''}`}
+    else if(ex<-0.05)line=`${per.end?'Периодът':'По график периодът'} ${per.lbl} ${per.end?'завърши':'завършва'} с <b>${f1(ex)} ч под нормата</b> — няма извънреден труд.${per.taken?` Взети допълнителни почивки: ${per.taken}.`:''}`;
+    else line=`${per.lbl[0].toUpperCase()+per.lbl.slice(1)}: точно по норма.`;
     h+=`<p class="ktp">${line}</p>`}
-  /* годишен таван 150 ч */
+  /* годишен таван 150 ч извънреден труд */
   {const pct=v=>Math.min(100,v/KT.otYear*100),over=Y.all>KT.otYear,isNow=y===now.getFullYear();
-   h+=`<div class="ktm"><div class="ktml"><span>Над нормата за ${y}</span><b style="${over?'color:#ff9f0a':''}">${f1(isNow?Y.done:Y.all)}${isNow&&Y.all-Y.done>0.05?` <small>→ ${f1(Y.all)}</small>`:''} / ${KT.otYear} ч</b></div>
+   h+=`<div class="ktm"><div class="ktml"><span>Извънреден труд за ${y}</span><b style="${over?'color:#ff9f0a':''}">${f1(isNow?Y.done:Y.all)}${isNow&&Y.all-Y.done>0.05?` <small>→ ${f1(Y.all)}</small>`:''} / ${KT.otYear} ч</b></div>
      <div class="meter"><div style="width:${pct(isNow?Y.done:Y.all)}%"></div>${isNow?`<em style="width:${pct(Y.all)}%"></em>`:''}</div></div>`;
-   if(over)h+=`<p class="ktp warn">По сегашния график годината завършва с около ${f1(Y.all)} ч над нормата — повече от тавана от ${KT.otYear} ч извънреден труд годишно (чл. 146). Обикновено се изравнява с отпуск, компенсации или допълнителни почивни дни.</p>`;
+   if(Y.rests)h+=`<div class="ktml" style="margin-top:10px"><span>Допълнителни почивки за ${y}</span><b>${Y.rests}${Y.taken?` <small>(взети ${Y.taken})</small>`:''}</b></div>`;
+   h+=`<div class="ktml" style="margin-top:6px"><span>Общо над нормата за ${y}</span><b>${f1(Y.over)} ч</b></div>`;
+   if(over)h+=`<p class="ktp warn">По сегашния график извънредният труд за годината е около ${f1(Y.all)} ч — над тавана от ${KT.otYear} ч (чл. 146).</p>`;
    if(A.ot)h+=`<div class="ktm"><div class="ktml"><span>Въведени извънредни за ${MN[m].toLowerCase()}</span><b>${f1(A.ot)} / ${KT.otMonD} ч</b></div><div class="meter"><div style="width:${Math.min(100,A.ot/KT.otMonD*100)}%"></div></div></div>`}
-  return h+`<p class="note2">Проверява: поне ${KT.restDay} ч между смените, ${isSummed()?KT.restWkSum:KT.restWk} ч седмична почивка${isSummed()?`, до ${KT.weekMax} ч на седмица`:''} и границите за извънреден труд. Ориентир за лична сверка, не правно становище.</p></div>`}
+  return h+`<p class="note2">Проверява: поне ${KT.restDay} ч между смените, ${isSummed()?KT.restWkSum:KT.restWk} ч седмична почивка${isSummed()?`, до ${KT.weekMax} ч на седмица`:''} и границите за извънреден труд.${SH>8?` Часовете над нормата се делят на допълнителни почивки по ${fmt(SH)} ч и остатък извънреден труд, както в годишния график.`:''} Ориентир за лична сверка, не правно становище.</p></div>`}
 /* подсказка под полето за извънредни в прозореца на деня */
 function sotHint(){const el=$('#sotmsg'),top=$('#sktw');if(!el||!top)return;if(!cur){el.textContent='';top.innerHTML='';return}const p=parse(cur),I=ktIssues(p.y,p.m).filter(i=>i.k===cur||i.k2===cur);
   const h=I.map(i=>`<span class="kth">⚠ ${esc(i.t)}. ${esc(i.tip)} (${i.art} КТ)</span>`).join('');top.innerHTML=h;el.innerHTML=I.some(i=>i.art==='чл. 146')?h:''}
