@@ -652,7 +652,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
-<p class="ver">Смени 1.9 · отправна точка: 1.0 „Графит“</p>
+<p class="ver">Смени 1.10 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -987,7 +987,8 @@ function paidEdit(label,fn,quiet){const pk=paidKey(ui.y,ui.m),run=()=>{if(!S.pai
 /* изчислява настройките за заплата от въведените редове на фиша */
 async function fitPay(){const {y,m}=ui,c=payCalc(y,m),pd=(S.paid||{})[paidKey(y,m)]||{},L=pd.L||{},P=S.pay,N=c.a.norm,r2=v=>Math.round(v*100)/100,set={},say=[];
   if(!Object.keys(L).some(k=>+L[k])){toast('Първо препиши поне един ред от фиша');return}
-  let sal=+P.sal||0;if(+L.base&&sal&&c.regH>0){const v=r2(L.base*N/c.regH);if(Math.abs(v-sal)>.005){set.sal=v;say.push(`Основна заплата: ${fmt(v)}`)}sal=v}
+  /* заплатата се взима от реда „Индивидуална заплата“ — и когато полето в Настройки е празно, за да не се смята със стара часова ставка */
+  let sal=+P.sal||0;if(+L.base&&N&&c.regH>0){const v=r2(L.base*N/c.regH);if(Math.abs(v-sal)>.005){set.sal=v;say.push(`Основна заплата: ${String(v).replace('.',',')}`)}sal=v}
   const hr=sal&&N?sal/N:c.hr,base=+L.base||c.base;
   if(+L.sen&&base){const v=r2(L.sen/base*100);set.sen=v;say.push(`ТС и ПО: ${fmt(v)} %`)}
   if(+L.night&&c.a.nightH){const v=r2(L.night/c.a.nightH);set.night=v;say.push(`Нощен труд: ${v.toFixed(2).replace('.',',')} на час`)}
