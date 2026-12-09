@@ -642,7 +642,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
-<p class="ver">Смени 1.5 · отправна точка: 1.0 „Графит“</p>
+<p class="ver">Смени 1.6 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -730,6 +730,8 @@ function hol(y){
   for(const k of fixed){const p=parse(k);let dt=new Date(p.y,p.m,p.d);const w=dt.getDay();if(w!==0&&w!==6)continue;
     do{dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1)}while(dt.getDay()===0||dt.getDay()===6||h[key(dt.getFullYear(),dt.getMonth(),dt.getDate())]);
     if(dt.getFullYear()===y)h[key(y,dt.getMonth(),dt.getDate())]='Почивен ден вместо '+own[k];}
+  /* еднократно обявени неработни дни (чл. 154, ал. 2 КТ) */
+  const ONCE={'2026-01-02':'Неработен ден след Нова година'};for(const k in ONCE)if(k.startsWith(y+'-'))h[k]=ONCE[k];
   return HC[y]=h;
 }
 const T=c=>S.types.find(t=>t.c===c);
