@@ -642,13 +642,17 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <p class="sub">Прехвърляне на друг телефон</p>
 <button class="btn" id="qrbtn" style="width:100%">Покажи QR код</button>
 <div id="qrbox"></div>
+<p class="sub">Сподели настройките с колега</p>
+<p class="msg" style="margin:-4px 4px 10px">Код само с общите неща: ротация, часове на смените, ставки за нощен и извънреден труд, храна и ангажирано време. Заплатата, стажът, календарът, дневникът и фишовете ти не влизат в него.</p>
+<button class="btn g" id="cfgbtn" style="width:100%">Покажи код за колега</button>
+<div id="cfgbox"></div>
 <p class="msg">Сканирай кода с камерата на новия телефон и отвори връзката в Chrome. Данните отиват директно, без интернет сървър.</p>
 <p class="sub">Смени в календара на телефона</p>
 <div class="two" style="margin-top:0"><div><label for="icsm">Период</label><select id="icsm"><option value="3">3 месеца</option><option value="6" selected>6 месеца</option><option value="12">12 месеца</option></select></div><div><label for="icsr">Напомняне</label><select id="icsr"><option value="eve">Вечерта преди (21:00)</option><option value="120">2 ч преди</option><option value="60">1 ч преди</option><option value="0">Без</option></select></div></div>
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
-<p class="ver">Смени 1.8 · отправна точка: 1.0 „Графит“</p>
+<p class="ver">Смени 1.9 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -1013,15 +1017,38 @@ function renderVac(){
   <button class="btn" id="planvac" style="width:100%;margin-top:14px;min-height:52px;font-size:17px">Планирай отпуск</button>
   <div class="two"><div><label for="va">Полагаем за ${y}</label><input type="number" id="va" data-y="${y}" value="${+v.a||0}"></div><div><label for="vc">Прехвърлени от ${y-1}</label><input type="number" id="vc" data-y="${y}" value="${+v.c||0}"></div></div>${bestVacHTML()}${sickHTML(y)}${holidaysHTML()}`;
 }
-async function packData(){const json=JSON.stringify(S);const cs=new CompressionStream('deflate-raw');const buf=await new Response(new Blob([json]).stream().pipeThrough(cs)).arrayBuffer();let b='';new Uint8Array(buf).forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function packData(obj){const json=JSON.stringify(obj||S);const cs=new CompressionStream('deflate-raw');const buf=await new Response(new Blob([json]).stream().pipeThrough(cs)).arrayBuffer();let b='';new Uint8Array(buf).forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function unpackData(t){t=t.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new DecompressionStream('deflate-raw');return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(ds)).text())}
 function loadQRLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qrcode.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 async function showQR(){const box=$('#qrbox');box.innerHTML='<p class="msg">Подготвям…</p>';
   try{await loadQRLib();const url=location.origin+location.pathname+'#import='+await packData();const q=qrcode(0,'L');q.addData(url,'Byte');q.make();
     box.innerHTML=`<div class="qr">${q.createSvgTag({cellSize:4,margin:4,scalable:true})}</div><p class="msg">${Math.round(url.length/100)/10} KB · кодът съдържа всичките ти данни — не го показвай на други.</p>`}
   catch(e){box.innerHTML='<p class="msg">Не се получи (няма интернет или данните са твърде много). Ползвай „Свали файл“ отдолу.</p>'}}
+/* общите настройки за колега: без заплата, стаж, екип, календар, дневник и фишове */
+function cfgData(){const P=S.pay,pay={};['cur','night','ot','hol','extra','engH','engPct','cap'].forEach(k=>{if(P[k]!=null&&P[k]!=='')pay[k]=P[k]});
+  return {cfg:1,pattern:S.pattern,start:S.start,rot:(S.rot||[]).map(x=>({from:x.from,pattern:x.pattern,start:x.start})),types:S.types,norm:S.norm,nf:S.nf,holNorm:!!S.holNorm,sum:S.sum,pay}}
+let cfgUrl='';
+async function showCfg(){const box=$('#cfgbox');box.innerHTML='<p class="msg">Подготвям…</p>';
+  try{await loadQRLib();cfgUrl=location.origin+location.pathname+'#cfg='+await packData(cfgData());const q=qrcode(0,'L');q.addData(cfgUrl,'Byte');q.make();
+    box.innerHTML=`<div class="qr">${q.createSvgTag({cellSize:4,margin:4,scalable:true})}</div><p class="msg">Колегата сканира кода с камерата и отваря линка. В него няма твои лични данни.</p><button class="btn g" id="cfgsend" style="width:100%">Изпрати като линк (Viber, имейл…)</button>`}
+  catch(e){box.innerHTML='<p class="msg">Не се получи да направя кода. Провери интернет връзката и опитай пак.</p>'}}
+async function sendCfg(){if(!cfgUrl)return;const text='Настройки за приложението „Смени“ (ротация, часове на смените и ставки). Отвори линка на телефона си:';
+  if(navigator.share){try{await navigator.share({title:'Смени — настройки',text,url:cfgUrl});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(cfgUrl);toast('Линкът е копиран — постави го в съобщение')}catch(e){toast('Копирането не успя — покажи QR кода')}}
+async function importCfg(d){const P=d.pay||{},cur=P.cur||'€',bits=[`Ротация ${d.pattern}`];
+  const tt=(d.types||[]).filter(t=>t.k==='work'&&t.from).map(t=>`${t.n} ${t.from}–${t.to}`);if(tt.length)bits.push('Смени: '+tt.join(', '));
+  if(+P.night)bits.push(`Нощен труд: ${fmt(+P.night)} ${cur} на час`);if(P.ot!=null)bits.push(`Извънреден: +${fmt(+P.ot)} %`);if(+P.extra)bits.push(`Храна и добавки: ${String(Math.round(P.extra*100)/100).replace('.',',')} ${cur} на час`);
+  if(+P.engH)bits.push(`Ангажирано време: ${fmt(+P.engH)} ч на смяна`);
+  const i=await choose('Настройки от колега',`Ще се заредят:\n\n• ${bits.join('\n• ')}\n\nТвоите смени, отпуски, дневник, заплата и стаж не се променят.`,[{l:'Да, зареди настройките'},{l:'Отказ',k:'q'}]);if(i!==0)return;
+  change('Заредени настройки от колега',()=>{const tm=+S.team||0;S.pattern=d.pattern;S.start=d.start;S.rot=(d.rot||[]).map(x=>Object.assign({},x,{team:tm}));
+    (d.types||[]).forEach(t=>{const j=S.types.findIndex(q=>q.c===t.c);if(j>=0)S.types[j]=t;else S.types.push(t)});
+    if(d.norm!=null)S.norm=d.norm;if(d.nf!=null)S.nf=d.nf;S.holNorm=!!d.holNorm;S.hnFix=1;if(d.sum)S.sum=d.sum;S.pay=Object.assign({},S.pay,P);migrate()});
+  renderAll();showPanel('settings');
+  await choose('Готово ✓','Общите настройки са заредени. Остава да въведеш своите неща в Настройки:\n\n• Екип (смяна) — А, Б, В или Г\n• Основна месечна заплата\n• ТС и ПО (стаж) %\n• Отпуска си за годината (в „Отпуск“)',[{l:'Разбрах'}])}
 var importing=false;
-async function checkImport(){const m=location.hash.match(/^#import=(.+)$/);if(!m)return;importing=true;const clear=()=>{history.replaceState(null,'',location.pathname);importing=false};
+async function checkImport(){const mc=location.hash.match(/^#cfg=(.+)$/);if(mc){importing=true;const done=()=>{history.replaceState(null,'',location.pathname);importing=false};
+    try{const d=await unpackData(mc[1]);if(!d||!d.cfg||!d.types||!d.pattern)throw 0;await importCfg(d);done()}catch(e){done();toast('Кодът не може да се прочете')}return}
+  const m=location.hash.match(/^#import=(.+)$/);if(!m)return;importing=true;const clear=()=>{history.replaceState(null,'',location.pathname);importing=false};
   try{const d=await unpackData(m[1]);if(!d||!d.types)throw 0;const cnt=Object.keys(d.days||{}).length;
     const ok=await ask(`Зареди данните от другия телефон?`,`${cnt} дни с промени, ротация и настройки. Текущите данни тук ще бъдат заменени (може да се върне с ↶).`);
     clear();if(ok){change('Прехвърлени данни от друг телефон',()=>{S=d;migrate()});applySkin();renderAll();toast('Данните са прехвърлени ✓','undo')}}
@@ -1651,6 +1678,8 @@ document.addEventListener('click',e=>{
   if(el.id==='cmpb'){const opts=[null,0,1,2,3].filter(v=>v===null||v!==curTeam());const i=opts.indexOf(S.cmp==null||S.cmp===''?null:+S.cmp);const nx=opts[(i+1)%opts.length];S.cmp=nx;save();renderGrid();if(nx!=null)toast(`Сравнение със см.${'АБВГ'[nx]} · зелено = свободни и двамата`);return}
   if(el.id==='icsdl'){exportICS();return}
   if(el.id==='qrbtn'){showQR();return}
+  if(el.id==='cfgbtn'){showCfg();return}
+  if(el.id==='cfgsend'){sendCfg();return}
   if(el.id==='plancancel'){endPlan();return}
   if(el.id==='planok'){planOk();return}
   if(el.id==='tipsagain'){showPanel(null);setTimeout(()=>startTips(),350);return}
