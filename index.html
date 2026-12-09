@@ -560,6 +560,10 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 .prow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--sep)}.prow>span{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.3}
 .prow small{display:block;font-weight:400;font-size:12.5px;color:var(--mute);margin-top:2px}.prow small i{font-style:normal}.prow .pdif{margin-left:2px;padding:1px 7px;font-size:11.5px}
 .prow input{width:108px;flex:none;min-height:42px;padding:6px 10px;font-size:15px;text-align:right}
+.adj{margin-top:12px}.adjr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}.adjr+.adjr{border-top:1px solid var(--sep)}
+.adjr>span{font-size:15px;font-weight:600;line-height:1.3}.adjr small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.adjr .stp b{min-width:92px;font-size:15px;font-weight:700}.adjr .stp b.z{color:var(--mute);font-weight:500}
+.adjn{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}.adjn b{color:var(--ink)}.adjn.bad b:last-of-type{color:var(--red)}
 .ver{text-align:center;font-size:12px;color:var(--mute);margin:16px 0 0}
 .askbox{z-index:120}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.c,#sheet,.ring .pr{transition:none;animation:none}}
@@ -652,7 +656,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
-<p class="ver">Смени 1.10 · отправна точка: 1.0 „Графит“</p>
+<p class="ver">Смени 1.11 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -678,6 +682,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <div id="stypes"></div>
 <div id="sbase"></div>
 <div id="sktw"></div>
+<div id="sadj"></div>
 <div id="slog" class="card2"><div class="slogh"><h3>Дневник на смяната</h3><button class="lnk2" id="logall">Всички записи ›</button></div><div id="loglist"></div>
 <div class="logadd"><input type="time" id="logt" aria-label="Час"><input id="logx" placeholder="Какво се случи…" enterkeyhint="done"><button class="btn" id="logadd" aria-label="Добави">+</button></div></div>
 <div id="smulti" class="card2" hidden><h3 id="smt">Отпуск за няколко смени</h3>
@@ -759,7 +764,9 @@ const eff=k=>(S.days[k]&&S.days[k].t)||base(k);
 function txt(hex){const n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#17191d':'#ffffff'}
 const sty=t=>t?`--b:${t.col};--f:${txt(t.col)}`:'';
 function day(k){return S.days[k]||(S.days[k]={})}
-function tidy(k){const o=S.days[k];if(o&&!o.t&&!o.ot&&!o.note&&!(o.log&&o.log.length))delete S.days[k]}
+function tidy(k){const o=S.days[k];if(o&&!o.t&&!o.ot&&!o.note&&!o.late&&!o.early&&!(o.log&&o.log.length))delete S.days[k]}
+/* часове, взети от компенсациите в деня: влязох по-късно + тръгнах по-рано (само при работна смяна) */
+function adjH(k){const o=S.days[k];if(!o||(!o.late&&!o.early))return 0;const t=T(eff(k));return t&&t.k==='work'?(+o.late||0)+(+o.early||0):0}
 function setT(k,c){const o=day(k);if(!c||c===base(k))delete o.t;else o.t=c;tidy(k)}
 const MS=['ян','фев','мар','апр','май','юни','юли','авг','сеп','окт','ное','дек'],WS=['нд','пн','вт','ср','чт','пт','сб'];
 const kdate=k=>{const p=parse(k);return new Date(p.y,p.m,p.d)};
@@ -851,7 +858,7 @@ function renderGrid(){
     const isXr=XRD.has(k)&&dt.getMonth()===m;if(isXr&&ui.xr)cls2.push('pin','pr');
     const bd=t&&t.k!=='off'?`<em class="bd${+t.nh>0?' r':''}" style="${sty(t)}">${esc(t.c)}</em>`:isXr?`<em class="bd xrb" title="Допълнителна почивка">${esc(t.c)}</em>`:'';
     let ov='';if(S.cmp!=null&&S.cmp!==''){const ot=T(baseT(k,S.cmp));const meFree=!t||t.k!=='work',heFree=!ot||ot.k!=='work';ov=`<s class="ov${meFree&&heFree?' both':''}" style="${ot?'--b:'+ot.col:''}">${ot&&ot.k==='work'?esc(ot.c):'·'}</s>`;if(meFree&&heFree)cls2.push('both')}
-    h+=`<button class="${cls}${cls2.length?' '+cls2.join(' '):''}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot?`<i>+${fmt(o.ot)}</i>`:''}${o.note||(o.log&&o.log.length)?'<u></u>':''}${cls2.includes('ktw')?'<abbr class="kw" title="Забележка по Кодекса на труда"></abbr>':''}${ov}</button>`}
+    h+=`<button class="${cls}${cls2.length?' '+cls2.join(' '):''}" data-k="${k}" style="${fill?'--tint:'+t.col:''}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}${t?', '+esc(t.n):''}${H[k]?', '+H[k]:''}"><span class="dn${H[k]?' h':''}">${dt.getDate()}</span>${bd}${o.ot||adjH(k)?`<i>${o.ot?'+'+fmt(o.ot):''}${o.ot&&adjH(k)?' ':''}${adjH(k)?'−'+fmt(adjH(k)):''}</i>`:''}${o.note||(o.log&&o.log.length)?'<u></u>':''}${cls2.includes('ktw')?'<abbr class="kw" title="Забележка по Кодекса на труда"></abbr>':''}${ov}</button>`}
   $('#grid').innerHTML=h;
   $('#team').style.setProperty('--i',curTeam());
   const g=$('#grid'),dir=ui.dir||0;ui.dir=0;
@@ -916,6 +923,7 @@ function renderMonth(){
   <div class="tiles"><div class="tile"><span>Норма</span><b>${f1(norm)}</b></div><div class="tile"><span>По график</span><b>${f1(sh)}${sn?`<small>+${f1(sn)}</small>`:''}</b></div><div class="tile"><span>Отработени</span><b>${f1(wh)}${wn?`<small>+${f1(wn)}</small>`:''}</b></div></div>
   <span class="delta" style="--c:${diff<0?'var(--red)':'var(--ink)'}">${diff>0?'+':''}${f1(diff)} ч ${diff<0?'под':'над'} нормата</span>
   <div class="list">${S.types.filter(t=>cnt[t.c]).map(t=>`<div class="li"><i class="dot" style="${sty(t)}"></i><span class="n">${esc(t.n)}</span><span class="v">${cnt[t.c]}</span></div>`).join('')}
+  ${(()=>{let a=0;for(let d=1;d<=n;d++)a+=adjH(key(y,m,d));return a?`<div class="li"><span class="n">Взети от компенсациите <small style="color:var(--mute)">(по-късно / по-рано)</small></span><span class="v">−${hTxt(a*60)}</span></div>`:''})()}
   <div class="li"><span class="n">Извънредни</span><span class="v">${ot?'+'+fmt(ot):'0'} ч</span></div><div class="li"><span class="n">Смени на празник</span><span class="v">${hw}</span></div></div>
   <p class="note2">„+“ са нощните часове, превърнати в дневни (×${String(S.nf).replace('.',',')}).${leave?` Отпуск: ${leave} ${leave===1?'делничен ден':'делнични дни'} × ${fmt(+S.norm||0)} ч.`:''}${A.sickH?` Болничен: ${fmt(A.sickH)} ч.`:''}</p>
   <div class="acts2"><button class="btn g" id="repbtn">${IC.print}Отчет за печат</button><button class="btn g" data-tab2="diary">${IC.book}Дневник</button></div>${ktCard()}${sumCard()}${payCard()}`;
@@ -1124,14 +1132,15 @@ function compData(){
   let b=+S.compStart||0;const rows=[];
   for(const [k,o] of Object.entries(S.days)){
     if(o.ot){b+=+o.ot;rows.push({k,h:+o.ot,n:'Извънредни'+(o.note?' · '+o.note:'')})}
-    const t=T(o.t);if(t&&t.k==='comp'){b-=+t.h||0;rows.push({k,h:-(+t.h||0),n:t.n})}}
+    const t=T(o.t);if(t&&t.k==='comp'){b-=+t.h||0;rows.push({k,h:-(+t.h||0),n:t.n})}
+    if(adjH(k)){if(+o.late){b-=+o.late;rows.push({k,h:-(+o.late),n:'Влязох по-късно'})}if(+o.early){b-=+o.early;rows.push({k,h:-(+o.early),n:'Тръгнах по-рано'})}}}
   leaveBlocks().forEach(B=>{b+=B.ex;rows.push({k:B.k0,h:B.ex,n:`Отпуск ${short(B.k0)}${B.k1!==B.k0?' – '+short(B.k1):''}: часове над смените`})});
   S.ledger.forEach((l,i)=>{b+=+l.h||0;rows.push({k:l.d,h:+l.h||0,n:l.n||'Ръчно',i})});
   rows.sort((a,c)=>a.k<c.k?1:a.k>c.k?-1:0);return {b,rows};
 }
 function renderComp(){
   const {b,rows}=compData(),dd=k=>{const p=parse(k);return `${pad(p.d)}.${pad(p.m+1)}.${String(p.y).slice(2)}`};
-  $('#comp').innerHTML=`<h2>Компенсации</h2><div class="big" style="color:${b<0?'var(--red)':'inherit'}">${b>0?'+':''}${fmt(b)} <small>часа баланс</small></div>
+  $('#comp').innerHTML=`<h2>Компенсации</h2><div class="big" style="color:${b<0?'var(--red)':'inherit'}">${b>0?'+':''}${String(Math.round(b*100)/100).replace('.',',')} <small>часа баланс</small></div>
   <div class="add"><input type="date" id="ld" value="${TODAY}" aria-label="Дата"><input type="number" id="lh" step="0.5" placeholder="± часове" aria-label="Часове"><input class="w" id="ln" placeholder="Бележка, напр. излязох по-рано"><button class="btn w" id="ladd">Добави запис</button></div>
   <div class="list led">${rows.slice(0,15).map(r=>`<div class="li"><span class="d">${dd(r.k)}</span><span class="n">${esc(r.n)}</span><span class="v" style="color:${r.h<0?'var(--red)':'var(--ink)'}">${r.h>0?'+':''}${fmt(r.h)} ч</span>${r.i!=null?`<button class="x" data-del="${r.i}" aria-label="Изтрий">×</button>`:''}</div>`).join('')||'<div class="li"><span class="n" style="color:var(--mute);font-size:14px;padding:10px 0">Още няма записи. Извънредните часове и дните „Компенсация“ се смятат сами.</span></div>'}</div>`;
 }
@@ -1165,7 +1174,7 @@ function shiftSpans(k0,k1){const out=[];
     let dur=(+t.h||0)*60;if(t.from&&t.to){dur=hm(t.to)-hm(t.from);if(dur<=0)dur+=1440}
     const a=dnum(k)*1440+hm(t.from||'08:00'),ot=+o.ot||0;out.push({k,a,b:a+dur+ot*60,h:(+t.h||0)+ot,ot,night:+t.nh>0})}
   return out}
-const hTxt=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return m?`${h} ч ${m} мин`:`${h} ч`};
+const hTxt=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return !h&&m?`${m} мин`:m?`${h} ч ${m} мин`:`${h} ч`};
 const monOf=k=>k.slice(0,7);
 let ktMemo={ts:-1,m:{}};
 /* забележки за месец: [{k, k2?, art, t, tip}] */
@@ -1269,6 +1278,12 @@ function ktCard(){const {y,m}=ui,I=ktIssues(y,m),Y=ktYear(y),f1=v=>fmt(Math.roun
    if(A.ot)h+=`<div class="ktm"><div class="ktml"><span>Въведени извънредни за ${MN[m].toLowerCase()}</span><b>${f1(A.ot)} / ${KT.otMonD} ч</b></div><div class="meter"><div style="width:${Math.min(100,A.ot/KT.otMonD*100)}%"></div></div></div>`}
   return h+`<p class="note2">Проверява: поне ${KT.restDay} ч между смените, ${isSummed()?KT.restWkSum:KT.restWk} ч седмична почивка${isSummed()?`, до ${KT.weekMax} ч на седмица`:''} и границите за извънреден труд.${SH>8?` Часовете над нормата се делят на допълнителни почивки по ${fmt(SH)} ч и остатък извънреден труд, както в годишния график.`:''} Ориентир за лична сверка, не правно становище.</p></div>`}
 /* подсказка под полето за извънредни в прозореца на деня */
+/* корекция на смяната: влязох по-късно / тръгнах по-рано — часовете се взимат от компенсациите */
+function renderAdj(){const el=$('#sadj');if(!el)return;if(!cur){el.innerHTML='';return}const t=T(eff(cur));if(!t||t.k!=='work'){el.innerHTML='';return}
+  const o=S.days[cur]||{},mx=+t.h||12,tot=(+o.late||0)+(+o.early||0),bal=compData().b;
+  const row=(f,n,sub)=>{const v=+o[f]||0;return `<div class="adjr"><span>${n}<small>${sub}</small></span><div class="stp"><button data-adj="${f}:-0.5" aria-label="${n}: с 30 минути по-малко"${v<=0?' disabled':''}>−</button><b class="${v?'':'z'}">${v?hTxt(v*60):'—'}</b><button data-adj="${f}:0.5" aria-label="${n}: с 30 минути повече"${tot>=mx?' disabled':''}>+</button></div></div>`};
+  el.innerHTML=`<div class="card2 adj"><h3>Корекция на смяната</h3>${row('late','Влязох по-късно',t.from?`смяната започва в ${t.from}`:'след началото на смяната')}${row('early','Тръгнах по-рано',t.to?`смяната свършва в ${t.to}`:'преди края на смяната')}
+   ${tot?`<p class="adjn${bal<0?' bad':''}">Взимат се <b>${hTxt(tot*60)}</b> от компенсациите. Часовете за деня и заплатата не се променят. Баланс след това: <b>${bal>0?'+':''}${String(Math.round(bal*100)/100).replace('.',',')} ч</b>${bal<0?' — на минус си.':'.'}</p>`:'<p class="adjn">По 30 минути на докосване. Часовете се взимат от компенсациите.</p>'}</div>`}
 function sotHint(){const el=$('#sotmsg'),top=$('#sktw');if(!el||!top)return;if(!cur){el.textContent='';top.innerHTML='';return}const p=parse(cur),I=ktIssues(p.y,p.m).filter(i=>i.k===cur||i.k2===cur);
   const h=I.map(i=>`<span class="kth">⚠ ${esc(i.t)}. ${esc(i.tip)} (${i.art} КТ)</span>`).join('');top.innerHTML=h;el.innerHTML=I.some(i=>i.art==='чл. 146')?h:''}
 
@@ -1553,7 +1568,7 @@ function repHTML(y,m,o){const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key
   const notes=[];for(let d=1;d<=n;d++){const k=key(y,m,d),od=S.days[k]||{},bt=T(base(k)),t=T(eff(k)),bits=[];
     if(od.t&&od.t!==base(k))bits.push(`${t?esc(t.n):esc(od.t)} вместо ${bt?esc(bt.n).toLowerCase():'—'} по график`);
     if(H[k])bits.push(`<span class="st" style="margin:0">★</span> ${esc(H[k])}${t&&t.k==='work'?' — работа на празник':''}`);
-    if(od.ot)bits.push(`извънредни +${f1d(+od.ot)} ч`);if(od.note)bits.push(`„${esc(od.note)}“`);
+    if(od.ot)bits.push(`извънредни +${f1d(+od.ot)} ч`);if(adjH(k)){if(+od.late)bits.push(`влязох ${hTxt(od.late*60)} по-късно`);if(+od.early)bits.push(`тръгнах ${hTxt(od.early*60)} по-рано`);bits.push('от компенсациите')}if(od.note)bits.push(`„${esc(od.note)}“`);
     if(bits.length)notes.push(`<li><b>${pad(d)}.${pad(m+1)}</b> — ${bits.join(' · ')}</li>`)}
   const kv=(a,b,c)=>`<div class="kv${c?' '+c:''}"><span>${a}</span><b>${b}</b></div>`;
   const ed=endDiff(k0),vl=ed.vacLeft;
@@ -1613,7 +1628,7 @@ async function boot(){let went=false;
 
 /* ---------- day sheet ---------- */
 let cur=null;
-function sheetTypes(){sotHint();const b=base(cur),o=S.days[cur]||{};
+function sheetTypes(){sotHint();renderAdj();const b=base(cur),o=S.days[cur]||{};
   $('#stypes').innerHTML=S.types.map(t=>`<button class="tb${eff(cur)===t.c?' on':''}" data-c="${esc(t.c)}" style="${sty(t)}"><b>${esc(t.c)}</b>${esc(t.n)}</button>`).join('');
   $('#sbase').innerHTML=b?`По график: ${esc((T(b)||{}).n||b)}${o.t?' · <button class="lnk" id="srev">върни по график</button>':''}`:'';
   const t=T(eff(cur)),show=t&&['vac','sick','comp'].includes(t.k);$('#smulti').hidden=!show;if(show){$('#smt').textContent=`${t.n} за няколко ${t.k==='vac'?'работни дни':t.k==='sick'?'дни':'смени'}`;$('#mlbl').textContent=t.k==='vac'?'работни дни (пн–пт)':t.k==='sick'?'календарни дни':'смени от тази дата';multiPrev()}}
@@ -1719,6 +1734,7 @@ document.addEventListener('click',e=>{
   if(el.id==='mapply'){const t=T(eff(cur)),plan=JSON.parse($('#mprev').dataset.plan||'[]'),n=+$('#mprev').dataset.cnt||0;if(!t||!plan.length)return;
     leaveChange(`${t.n}: ${n} ${unitW(t,n)} от ${short(plan[0][0])}`,plan);closeDay();return}
   if(el.id==='srev'){change(`${short(cur)}: по график`,()=>setT(cur,null));sheetTypes();return}
+  if(el.dataset.adj){if(!cur)return;const [f,d]=el.dataset.adj.split(':'),o=day(cur),t=T(eff(cur)),mx=t?+t.h||12:12,oth=+o[f==='late'?'early':'late']||0,v=Math.max(0,Math.min(mx-oth,(+o[f]||0)+ +d));if(v)o[f]=v;else delete o[f];tidy(cur);save();buzz(6);renderAdj();return}
   if(el.id==='sclr'){const k=cur;change(`${short(k)}: изчистен`,()=>{delete S.days[k]});closeDay();return}
   if(el.id==='sdone'){closeDay();return}
   if(el.id==='ladd'){const h=parseFloat(String($('#lh').value).replace(',','.'));if(!h)return;change(`Запис ${h>0?'+':''}${fmt(h)} ч`,()=>S.ledger.push({d:$('#ld').value||TODAY,h,n:$('#ln').value.trim()}));renderComp();return}
