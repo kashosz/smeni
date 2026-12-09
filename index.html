@@ -617,7 +617,8 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <div class="two"><div><label for="po">Извънреден: добавка %</label><input type="number" id="po" step="1" data-s="pay.ot"></div><div><label for="ph">Празник: добавка %</label><input type="number" id="ph" step="1" data-s="pay.hol"></div></div>
 <div class="two"><div><label for="pv">Отпуск: на час</label><input type="number" id="pv" step="0.01" inputmode="decimal" data-s="pay.vac" placeholder="= ставката"></div><div><label for="pe">Други добавки / час</label><input type="number" id="pe" step="0.01" inputmode="decimal" data-s="pay.extra" placeholder="0"></div></div>
 <div class="two"><div><label for="peh">Ангажирано време: ч на смяна</label><input type="number" id="peh" step="0.25" inputmode="decimal" data-s="pay.engH" placeholder="0"></div><div><label for="pep">Ангажирано: % от ставката</label><input type="number" id="pep" step="1" inputmode="decimal" data-s="pay.engPct" placeholder="100"></div></div>
-<div class="two"><div><label for="psk">Болничен: среден доход на час</label><input type="number" id="psk" step="0.01" inputmode="decimal" data-s="pay.sickAvg" placeholder="автоматично"></div><div></div></div>
+<div class="two"><div><label for="psk">Болничен: среден доход на час</label><input type="number" id="psk" step="0.01" inputmode="decimal" data-s="pay.sickAvg" placeholder="автоматично"></div><div><label for="pcap">Макс. осигурителен доход</label><input type="number" id="pcap" step="1" inputmode="decimal" data-s="pay.cap" placeholder="2300"></div></div>
+<div class="two"><div><label for="pded">Лични удръжки на месец</label><input type="number" id="pded" step="0.01" inputmode="decimal" data-s="pay.ded" placeholder="0"></div><div></div></div>
 <p class="msg">Ставката на час = заплата ÷ нормата на месеца. „Отпуск: на час“ е от фиша (сумата за отпуск ÷ часовете).</p>
 <p class="sub">Компенсации</p>
 <label for="cst">Начален баланс в часове</label>
@@ -641,7 +642,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
-<p class="ver">Смени 1.4 · отправна точка: 1.0 „Графит“</p>
+<p class="ver">Смени 1.5 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -916,6 +917,9 @@ function sumCard(){const L=+S.sum.len||1;if(L<2)return'';const st=+S.sum.start||
   <div class="li"><span class="n">По график до края</span><span class="v">${f1(W)} ч</span></div>
   <div class="li"><span class="n">${diff>=0?'Извънредни в края':'Недостиг в края'}</span><span class="v" style="color:${diff<0?'var(--red)':'var(--coral)'}">${diff>0?'+':''}${f1(diff)} ч</span></div></div>
   <p class="note2">Към днес си ${dd>=0?'с '+f1(dd)+' ч над':'с '+f1(-dd)+' ч под'} нормата за изминалите дни.</p></div>`}
+/* нето от бруто: 13,78% осигуровки само до максималния осигурителен доход, после 10% данък */
+function payCap(){const P=S.pay;return +P.cap||((P.cur||'€')==='€'?2300:0)}
+function netOf(g){const cap=payCap(),ins=.1378*(cap?Math.min(g,cap):g);return (g-ins)*.9}
 /* заплата с частта от болничния, която плаща работодателят (тя не се облага) */
 function payCalc(y,m){const c=payCore(y,m),s=sickMonth(y,m);c.sickEmp=s.emp;c.sickEH=s.empH;c.sickNoi=s.noi;c.sickNH=s.noiH;c.gross+=s.emp;c.net+=s.emp;return c}
 function payCore(y,m){const P=S.pay,sal=+P.sal||0,rate0=+P.rate||0,a=sumRange(key(y,m,1),key(y,m,new Date(y,m+1,0).getDate()));
@@ -925,11 +929,11 @@ function payCore(y,m){const P=S.pay,sal=+P.sal||0,rate0=+P.rate||0,a=sumRange(ke
   /* ангажирано работно време: по няколко минути на всяка отработена смяна, на процент от ставката */
   let shifts=0;for(const c in a.cnt)if((T(c)||{}).k==='work')shifts+=a.cnt[c];shifts=Math.max(0,shifts-X.pending);
   const engH=shifts*(+P.engH||0),eng=engH*hr*((P.engPct===''||P.engPct==null?100:+P.engPct)/100);
-  const gross=base+sen+night+over+hol+vac+extra+eng,net=gross*(1-.1378)*.9;return {xrPend:X.pending,eng,engH,a,hr,regH,overH,base,sen,night,over,hol,vac,extra,gross,net}}
+  const gross=base+sen+night+over+hol+vac+extra+eng,net=netOf(gross);return {xrPend:X.pending,eng,engH,a,hr,regH,overH,base,sen,night,over,hol,vac,extra,gross,net}}
 /* сверка с фиша: реално получено срещу очаквано */
-function paidCard(y,m,gross,net,cur,f2){const pk=`${y}-${pad(m+1)}`,pd=(S.paid||{})[pk]||{},once=+pd.once||0;gross+=once;net+=once*NETF;const dif=(real,est)=>{if(!real)return'';const d=real-est,pc=est?d/est*100:0,ok=Math.abs(pc)<1.5;
+function paidCard(y,m,gross,net,cur,f2){const pk=`${y}-${pad(m+1)}`,pd=(S.paid||{})[pk]||{},once=+pd.once||0;net+=netOf(gross+once)-netOf(gross);gross+=once;const dif=(real,est)=>{if(!real)return'';const d=real-est,pc=est?d/est*100:0,ok=Math.abs(pc)<1.5;
     return `<span class="pdif ${ok?'ok':d<0?'neg':'pos'}">${ok?'✓ съвпада':(d>0?'+':'')+f2(d)+' '+cur+' ('+(d>0?'+':'')+fmt(Math.round(pc*10)/10)+'%)'}</span>`};
-  const hist=Object.keys(S.paid||{}).filter(k=>k!==pk).sort().reverse().slice(0,6).map(k=>{const [yy,mm]=k.split('-').map(Number),c=payCalc(yy,mm-1),p=S.paid[k],re=p.net?'net':'gross',ev=(re==='net'?c.net+(+p.once||0)*NETF:c.gross+(+p.once||0)),rv=+p[re]||0,d=rv-ev;
+  const hist=Object.keys(S.paid||{}).filter(k=>k!==pk).sort().reverse().slice(0,6).map(k=>{const [yy,mm]=k.split('-').map(Number),c=payCalc(yy,mm-1),p=S.paid[k],re=p.net?'net':'gross',ev=(re==='net'?c.net+netOf(c.gross+(+p.once||0))-netOf(c.gross):c.gross+(+p.once||0)),rv=+p[re]||0,d=rv-ev;
     return `<div class="li"><span class="n">${MN[mm-1]} ${yy} <small style="color:var(--mute)">${re==='net'?'нето':'бруто'}</small></span><span class="v">${f2(rv)} <small style="color:${Math.abs(d/(ev||1))<.015?'var(--grn)':d<0?'var(--red)':'var(--coral)'}">${Math.abs(d/(ev||1))<.015?'✓':(d>0?'+':'')+f2(d)}</small></span></div>`}).join('');
   const bad=(pd.gross&&Math.abs(pd.gross-gross)/gross>=.015)||(pd.net&&Math.abs(pd.net-net)/net>=.015);
   return `<div class="card2"><h3>Сверка с фиша за ${MN[m].toLowerCase()}</h3><p class="note2" style="margin:-4px 0 8px">Въведи сумите от фиша. Пазят се само на този телефон.</p>
@@ -943,10 +947,10 @@ function payCard(){const P=S.pay,sal=+P.sal||0,rate0=+P.rate||0;
   const {y,m}=ui,cur=esc(P.cur||'€'),f2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
   const {a,hr,regH,overH,base,sen,night,over,hol,vac,extra,gross,net,sickEmp,sickEH,sickNoi,eng,engH}=payCalc(y,m);
   const row=(n,h,v)=>v?`<div class="li"><span class="n">${n}${h!=null?` <small style="color:var(--mute)">(${fmt(Math.round(h*100)/100)} ч)</small>`:''}</span><span class="v">${f2(v)} ${cur}</span></div>`:'';
-  return `<div class="card2"><h3>Очаквана заплата за ${MN[m].toLowerCase()}</h3><div class="pay">${f2(gross)} <small>${cur} бруто</small></div><div style="font-size:14px;color:var(--mute);margin-top:2px">≈ ${f2(net)} ${cur} нето · ${f2(hr)} ${cur}/ч</div>
+  return `<div class="card2"><h3>Очаквана заплата за ${MN[m].toLowerCase()}</h3><div class="pay">${f2(gross)} <small>${cur} бруто</small></div><div style="font-size:14px;color:var(--mute);margin-top:2px">≈ ${f2(net)} ${cur} нето · ${f2(hr)} ${cur}/ч${+P.ded?`<br>след личните удръжки ≈ <b style="color:var(--ink)">${f2(net-(+P.ded))} ${cur}</b>`:''}</div>
   <div class="list">${row('Индивидуална заплата',regH,base)}${row(`ТС и ПО (${fmt(+P.sen||0)}%)`,null,sen)}${row('Ангажирано работно време',engH,eng)}${row('Нощен труд',a.nightH,night)}${row('Извънреден над нормата',overH,over)}${row(`Работа на празник (${fmt(+S.pay.hol||0)}% отгоре)`,a.holH,hol)}${row('Редовен отпуск',a.vacH,vac)}${row('Болничен от работодателя (70%)',sickEH,sickEmp)}${row('Други добавки',regH,extra)}</div>${sickNoi?`<p class="ktp" style="margin-top:10px">Отделно от НОИ за болничния: <b>≈ ${f2(sickNoi)} ${cur}</b> (не е в сумата горе).</p>`:''}
   ${payCalc(y,m).xrPend?`<p class="ktp" style="margin-top:10px">Сметнато с още <b>${plural(payCalc(y,m).xrPend,'допълнителна почивка','допълнителни почивки')}</b>, които не са избрани в календара.</p>`:''}
-  <p class="note2">Като във фиша: заплатата се плаща за нормата минус отпуска, всичко отработено над това е извънреден труд. Без еднократни суми (въвеждат се долу при сверката); болничният от НОИ се превежда отделно. Нетото е приблизително (13,78% осигуровки, 10% данък).</p></div>`+paidCard(y,m,gross,net,cur,f2)}
+  <p class="note2">Като във фиша: заплатата се плаща за нормата минус отпуска, всичко отработено над това е извънреден труд. Без еднократни суми (въвеждат се долу при сверката); болничният от НОИ се превежда отделно. Нетото е приблизително: 13,78% осигуровки${payCap()?` (най-много върху ${fmt(payCap())} ${cur})`:''} и 10% данък.</p></div>`+paidCard(y,m,gross,net,cur,f2)}
 function renderVac(){
   const y=ui.y,v=S.vac[y]||{a:20,c:0},used=vacUsed(y),tot=(+v.a||0)+(+v.c||0),left=tot-used;
   const C=2*Math.PI*52,fr=tot?Math.max(0,Math.min(1,left/tot)):0;
