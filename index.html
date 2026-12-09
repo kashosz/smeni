@@ -642,7 +642,7 @@ mark{background:rgba(255,200,60,.45);color:inherit;border-radius:4px;padding:0 1
 <button class="btn" id="icsdl" style="width:100%;margin-top:10px">Свали файл за календара (.ics)</button>
 <p class="msg">Отвори файла с календара на телефона (или на calendar.google.com → Настройки → Импортиране). Повторното внасяне обновява смените, без да ги дублира.</p>
 <button class="btn g" id="tipsagain" style="width:100%;margin-top:22px">Покажи подсказките отново</button>
-<p class="ver">Смени 1.6 · отправна точка: 1.0 „Графит“</p>
+<p class="ver">Смени 1.7 · отправна точка: 1.0 „Графит“</p>
 
 </section>
 </div>
@@ -708,6 +708,8 @@ function migrate(){if(S.norm==null)S.norm=8;if(S.nf==null)S.nf=1.143;if(S.team==
 S.types.forEach(t=>{if(t.nh==null)t.nh=t.c==='Н'?8:0;if(t.from==null&&t.k==='work'){t.from=t.c==='Н'?'20:00':'08:00';t.to=t.c==='Н'?'08:00':'20:00'}});
 if(S.nf===1.143)S.nf=1.1429;if(!S.types.find(t=>t.c==='Р'))S.types.splice(Math.max(0,S.types.findIndex(t=>t.k==='off')),0,{c:'Р',n:'Редовна',k:'work',h:8,nh:0,col:'#8e8e93',from:'08:00',to:'16:30'});
 if(S.ledger)S.ledger=S.ledger.filter(l=>!l.auto);
+/* нормата следва официалния работен календар (празниците я намаляват) — включва се еднократно, може да се изключи от Настройки */
+if(!S.hnFix){S.holNorm=true;S.hnFix=1}
 if(!S.sum)S.sum={len:1,start:0};if(!S.pay)S.pay={rate:0,cur:'€',night:0,sen:0,hol:100,ot:50}}
 migrate();
 function applySkin(){const k=S.skin||'grey';document.documentElement.dataset.skin=k;const m=document.querySelector('meta[name=theme-color]');try{document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.setAttribute('content',k==='grey'?'#7b7b7d':'#e4e6eb'))}catch(e){}}
@@ -898,9 +900,9 @@ function renderBrush(){
 }
 function renderMonth(){
   const {y,m}=ui,n=new Date(y,m+1,0).getDate(),A=sumRange(key(y,m,1),key(y,m,n)),{norm,sh,sn,wh,wn,ot,hw,cnt,leave}=A;
-  const diff=wh+wn-norm,f1=v=>fmt(Math.round(v*10)/10),plus=v=>v?`<small>+${f1(v)}</small>`:'';
+  const diff=wh+Math.round(wn*10)/10-norm,f1=v=>fmt(Math.round(v*10)/10),plus=v=>v?`<small>+${f1(v)}</small>`:'';
   $('#month').innerHTML=`<h2>Часове за ${MN[m].toLowerCase()}</h2>
-  <div class="tiles"><div class="tile"><span>Норма</span><b>${f1(norm)}</b></div><div class="tile"><span>По график</span><b>${f1(sh)}${sn?`<small>+${fmt(Math.round(sn))}</small>`:''}</b></div><div class="tile"><span>Отработени</span><b>${f1(wh)}${wn?`<small>+${fmt(Math.ceil(wn*10-1e-9)/10)}</small>`:''}</b></div></div>
+  <div class="tiles"><div class="tile"><span>Норма</span><b>${f1(norm)}</b></div><div class="tile"><span>По график</span><b>${f1(sh)}${sn?`<small>+${f1(sn)}</small>`:''}</b></div><div class="tile"><span>Отработени</span><b>${f1(wh)}${wn?`<small>+${f1(wn)}</small>`:''}</b></div></div>
   <span class="delta" style="--c:${diff<0?'var(--red)':'var(--ink)'}">${diff>0?'+':''}${f1(diff)} ч ${diff<0?'под':'над'} нормата</span>
   <div class="list">${S.types.filter(t=>cnt[t.c]).map(t=>`<div class="li"><i class="dot" style="${sty(t)}"></i><span class="n">${esc(t.n)}</span><span class="v">${cnt[t.c]}</span></div>`).join('')}
   <div class="li"><span class="n">Извънредни</span><span class="v">${ot?'+'+fmt(ot):'0'} ч</span></div><div class="li"><span class="n">Смени на празник</span><span class="v">${hw}</span></div></div>
@@ -1122,9 +1124,13 @@ const longShift=()=>Math.max(0,...S.types.filter(t=>t.k==='work').map(t=>+t.h||0
 /* Допълнителни почивки за месец. Колко да са, решава ръководството: по подразбиране е числото от годишния
    график (над нормата / 12 ч), но може да се зададе ръчно — 0 значи, че почивките се работят и се плащат.
    Взета почивка = ден с „П“ върху смяна по график. */
+/* почивен ден (събота, неделя, празник) в рамките на отпуск не е допълнителна почивка */
+function leaveAdj(k){if(isWD(k))return false;for(const d of [-1,1]){let x=kadd(k,d),i=0;while(i++<7){if((T(eff(x))||{}).k==='vac')return true;if(isWD(x))break;x=kadd(x,d)}}return false}
 function xrMonth(y,m,a0){const n0=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key(y,m,n0),a=a0||sumRange(k0,k1),SH=longShift(),ym=`${y}-${pad(m+1)}`;
-  const ex=a.wh+Math.round(a.wn*10)/10-a.norm,plan=SH>8?Math.floor(Math.max(0,a.sh+Math.round(a.sn*10)/10-a.norm)/SH+1e-9):0,days=[];
-  for(let d=1;d<=n0;d++){const k=key(y,m,d),o=S.days[k];if(!o||!o.t)continue;const t=T(o.t),b=T(base(k));if(t&&t.k==='off'&&b&&b.k==='work')days.push(k)}
+  const ex=a.wh+Math.round(a.wn*10)/10-a.norm,days=[];
+  for(let d=1;d<=n0;d++){const k=key(y,m,d),o=S.days[k];if(!o||!o.t)continue;const t=T(o.t),b=T(base(k));if(t&&t.k==='off'&&b&&b.k==='work'&&!leaveAdj(k))days.push(k)}
+  /* по подразбиране: часовете над нормата (с отпуска и преди взетите почивки), делени на дължината на смяната */
+  const plan=SH>8?Math.floor(Math.max(0,ex+days.length*SH)/SH+1e-9):0;
   const set=!!(S.xr&&S.xr[ym]!=null),n=set?+S.xr[ym]:plan,taken=days.length,past=k1<TODAY,pending=past||SH<=8?0:Math.max(0,n-taken);
   return {y,m,ym,ex,plan,n,set,taken,days,pending,past,SH,it:Math.max(0,ex-pending*SH)}}
 /* отчетни периоди за годината: над нормата, оставащи почивки и извънреден труд след тях */
@@ -1460,7 +1466,7 @@ const tint=col=>{const n=parseInt(String(col||'#8e8e93').slice(1),16),m=x=>Math.
 const f1d=v=>fmt(Math.round(v*10)/10),f2d=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
 function docHead(title,per){const meta=[];if(S.name)meta.push(`<b>${esc(S.name)}</b>`);meta.push(`Екип <b>см.${'АБВГ'[curTeam()]}</b>`);
   return `<div class="dhd"><h1>${esc(title)}</h1><div class="per">${esc(per)}</div></div><div class="dmeta">${meta.map(x=>`<span>${x}</span>`).join('')}`}
-function repHTML(y,m,o){const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key(y,m,n),A=sumRange(k0,k1),H=hol(y),diff=A.wh+A.wn-A.norm;
+function repHTML(y,m,o){const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key(y,m,n),A=sumRange(k0,k1),H=hol(y),diff=A.wh+Math.round(A.wn*10)/10-A.norm;
   const row=d=>{const k=key(y,m,d),r=dayCalc(k),t=T(r.c),dt=kdate(k),w=dt.getDay(),od=S.days[k]||{},chg=od.t&&od.t!==base(k);
     const h=r.wh-r.ot;return `<tr class="${H[k]?'hol':w===0||w===6?'we':''}"><td class="d r">${d}</td><td class="w">${WS[w]}</td><td>${t?`<span class="cd" style="background:${tint(t.col)}">${esc(t.c)}</span>${esc(t.n)}`:'<span class="mu">—</span>'}${chg?'<span class="st">*</span>':''}${H[k]?'<span class="st">★</span>':''}</td><td>${t&&t.k==='work'&&t.from?`${t.from}–${t.to}`:''}</td><td class="r">${h?f1d(h):''}</td><td class="r">${r.nightH?f1d(r.nightH):''}</td><td class="r">${r.ot?'+'+f1d(r.ot):''}</td></tr>`};
   const half=Math.ceil(n/2),th=`<tr><th class="r">Ден</th><th></th><th>Смяна</th><th>От–до</th><th class="r">Часа</th><th class="r">Нощни</th><th class="r">Изв.</th></tr>`;
@@ -1474,7 +1480,7 @@ function repHTML(y,m,o){const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key
   const kv=(a,b,c)=>`<div class="kv${c?' '+c:''}"><span>${a}</span><b>${b}</b></div>`;
   const ed=endDiff(k0),vl=ed.vacLeft;
   let sum=S.types.filter(t=>A.cnt[t.c]).map(t=>kv(`<span class="cd" style="background:${tint(t.col)}">${esc(t.c)}</span>${esc(t.n)}`,plural(A.cnt[t.c],'ден','дни'))).join('');
-  sum+=kv('Нощен труд (22:00–06:00)',`${f1d(A.nightH)} ч`)+kv(`Приравняване на нощните (×${String(S.nf).replace('.',',')})`,`+${fmt(Math.ceil(A.wn*10-1e-9)/10)} ч`)+kv('Извънредни часове',`${A.ot?'+'+f1d(A.ot):'0'} ч`)+kv('Смени на празник',`${A.hw}${A.holH?` (${f1d(A.holH)} ч)`:''}`);
+  sum+=kv('Нощен труд (22:00–06:00)',`${f1d(A.nightH)} ч`)+kv(`Приравняване на нощните (×${String(S.nf).replace('.',',')})`,`+${fmt(Math.round(A.wn*10)/10)} ч`)+kv('Извънредни часове',`${A.ot?'+'+f1d(A.ot):'0'} ч`)+kv('Смени на празник',`${A.hw}${A.holH?` (${f1d(A.holH)} ч)`:''}`);
   if(A.leave)sum+=kv('Платен отпуск',`${plural(A.leave,'ден','дни')} (${f1d(A.vacH)} ч)`);if(A.sickH)sum+=kv('Болничен',`${f1d(A.sickH)} ч`);
   {const X=xrMonth(y,m);if(X.n||X.taken)sum+=kv('Допълнителни почивки',`${X.taken} от ${Math.max(X.n,X.taken)}`)}
   sum+=kv(`Остатък отпуск за ${y}`,plural(vl,'ден','дни'));
@@ -1487,7 +1493,7 @@ function repHTML(y,m,o){const n=new Date(y,m+1,0).getDate(),k0=key(y,m,1),k1=key
   {const I=ktIssues(y,m);if(I.length)extra+=`<div class="dg"><h2>Забележки по Кодекса на труда</h2><ul>${I.map(i=>`<li><b>${pad(parse(i.k).d)}.${pad(m+1)}</b> — ${esc(i.t)}. <span class="mu">${esc(i.tip)} (${i.art} КТ)</span></li>`).join('')}</ul></div>`}
   if(o.log){const D=diaryDays('','').filter(x=>x.k>=k0&&x.k<=k1);extra+=`<h2>Дневник на смените</h2>`+(D.length?D.map(logGroup).join(''):'<div class="none">Няма записи за този месец.</div>')}
   return `<div class="docpage">${docHead('Работен график и часове',`${MN[m].toLowerCase()} ${y}`)}<span>Ротация <b>${esc(rotFor(k1).pattern)}</b></span><span>Норма <b>${fmt(+S.norm||0)} ч × делничните дни</b></span></div>
-  <div class="dk"><div><span>Норма</span><b>${f1d(A.norm)}</b><small>ч</small></div><div><span>По график</span><b>${f1d(A.sh)}</b><small>${A.sn?'+'+fmt(Math.round(A.sn)):''} ч</small></div><div><span>Отработени</span><b>${f1d(A.wh)}</b><small>${A.wn?'+'+fmt(Math.ceil(A.wn*10-1e-9)/10):''} ч</small></div><div class="hl"><span>${diff<0?'Под нормата':'Над нормата'}</span><b>${diff>0?'+':''}${f1d(diff)}</b><small>ч</small></div></div>
+  <div class="dk"><div><span>Норма</span><b>${f1d(A.norm)}</b><small>ч</small></div><div><span>По график</span><b>${f1d(A.sh)}</b><small>${A.sn?'+'+fmt(Math.round(A.sn*10)/10):''} ч</small></div><div><span>Отработени</span><b>${f1d(A.wh)}</b><small>${A.wn?'+'+fmt(Math.round(A.wn*10)/10):''} ч</small></div><div class="hl"><span>${diff<0?'Под нормата':'Над нормата'}</span><b>${diff>0?'+':''}${f1d(diff)}</b><small>ч</small></div></div>
   <div class="dcols">${tbl(1,half)}${tbl(half+1,n)}</div>
   <div class="dcols"><div><h2>Обобщение</h2>${sum}</div><div><h2>Бележки по дни</h2>${notes.length?`<ul>${notes.join('')}</ul>`:'<div class="none">Месецът е изцяло по график, без празници и промени.</div>'}${payB}</div></div>
   ${extra}
